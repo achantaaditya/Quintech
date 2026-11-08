@@ -1,45 +1,128 @@
 import { createServerClient } from '@supabase/ssr';
+import { type EmailOtpType } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { NextResponse, type NextRequest } from 'next/server';
+import { logLoginActivity } from '@/lib/security';
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get('code');
+  const token_hash = requestUrl.searchParams.get('token_hash');
+  const type = requestUrl.searchParams.get('type') as EmailOtpType | null;
   const next = requestUrl.searchParams.get('next') || '/';
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1';
+  const userAgent = request.headers.get('user-agent') || 'Unknown';
 
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return NextResponse.redirect(new URL('/login?error=auth_config_missing', request.url));
+  }
+
+  const cookieStore = await cookies();
+  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll();
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value, options }) => {
+          cookieStore.set(name, value, {
+            ...options,
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+          });
+        });
+      },
+    },
+  });
+
+  // 1. PKCE Code Exchange (Social OAuth & Modern Email Confirmation)
   if (code) {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error && data?.user) {
+      const user = data.user;
+      const fullName = user.user_metadata?.full_name || user.user_metadata?.name || '';
+      const avatarUrl = user.user_metadata?.avatar_url || user.user_metadata?.picture || '';
+      const provider = user.app_metadata?.provider || 'oauth';
 
-    if (supabaseUrl && supabaseAnonKey) {
-      const cookieStore = await cookies();
-      const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll();
+      try {
+        // Sync profile to database (STRICT: role is always 'user' for public OAuth logins)
+        await supabase.from('profiles').upsert(
+          {
+            id: user.id,
+            email: user.email,
+            full_name: fullName,
+            avatar_url: avatarUrl,
+            auth_provider: provider,
+            role: 'user',
+            account_status: 'active',
+            email_verified: true,
           },
-          setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value, options }) => {
-              cookieStore.set(name, value, {
-                ...options,
-                httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
-                sameSite: 'lax',
-              });
-            });
-          },
-        },
-      });
+          { onConflict: 'id' }
+        );
 
-      const { error } = await supabase.auth.exchangeCodeForSession(code);
-      if (!error) {
-        // Safe redirect validation: ensure path starts with single /
-        const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/';
-        return NextResponse.redirect(new URL(safeNext, request.url));
+        // Record login activity
+        await logLoginActivity({
+          userId: user.id,
+          email: user.email,
+          status: 'success',
+          method: provider,
+          userAgent,
+          ipAddress: ip,
+        });
+      } catch (e) {
+        console.warn('OAuth callback profile sync error:', e);
       }
+
+      const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/';
+      return NextResponse.redirect(new URL(safeNext, request.url));
     }
   }
 
-  // If exchange fails, redirect to login with error parameter
+  // 2. Token Hash OTP Verification (Classic Email Confirmation & Password Reset)
+  if (token_hash && type) {
+    const { data, error } = await supabase.auth.verifyOtp({ token_hash, type });
+    if (!error && data?.user) {
+      const user = data.user;
+
+      try {
+        await supabase
+          .from('profiles')
+          .update({ email_verified: true, updated_at: new Date().toISOString() })
+          .eq('id', user.id);
+
+        await logLoginActivity({
+          userId: user.id,
+          email: user.email,
+          status: 'success',
+          method: `otp_${type}`,
+          userAgent,
+          ipAddress: ip,
+        });
+      } catch (e) {
+        console.warn('Email verification update error:', e);
+      }
+
+      if (type === 'recovery') {
+        return NextResponse.redirect(new URL('/reset-password', request.url));
+      }
+
+      const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/';
+      return NextResponse.redirect(new URL(safeNext, request.url));
+    }
+  }
+
+  // If callback has an error from the provider:
+  const errorDescription = requestUrl.searchParams.get('error_description') || requestUrl.searchParams.get('error');
+  if (errorDescription) {
+    return NextResponse.redirect(
+      new URL(`/login?error=${encodeURIComponent(errorDescription)}`, request.url)
+    );
+  }
+
+  // Fallback: If exchange fails or parameters missing
   return NextResponse.redirect(new URL('/login?error=auth_callback_failed', request.url));
 }

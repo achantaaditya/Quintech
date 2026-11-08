@@ -180,6 +180,7 @@ export interface Profile {
   phone: string | null;
   avatar_url: string | null;
   role: 'user' | 'client' | 'employee' | 'administrator';
+  auth_provider?: string | null;
   account_status: 'active' | 'suspended' | 'pending';
   email_verified: boolean;
   created_at: string;

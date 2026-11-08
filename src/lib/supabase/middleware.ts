@@ -7,6 +7,8 @@ import { NextResponse, type NextRequest } from 'next/server';
  */
 const PUBLIC_PATHS = [
   '/login',
+  '/signup',
+  '/verify-email',
   '/forgot-password',
   '/reset-password',
   '/unauthorized',
@@ -103,8 +105,23 @@ export async function updateSession(request: NextRequest) {
   }
 
   // 2. If user IS authenticated:
-  // If authenticated user visits /login, redirect to requested next path or /
-  if (pathname === '/login') {
+  // If user registered with email/password and hasn't verified email, require verification
+  if (
+    !user.email_confirmed_at &&
+    user.app_metadata?.provider === 'email' &&
+    pathname !== '/verify-email' &&
+    !pathname.startsWith('/api/auth')
+  ) {
+    const verifyUrl = request.nextUrl.clone();
+    verifyUrl.pathname = '/verify-email';
+    if (user.email) {
+      verifyUrl.searchParams.set('email', user.email);
+    }
+    return NextResponse.redirect(verifyUrl);
+  }
+
+  // If authenticated user visits /login or /signup, redirect to requested next path or /
+  if (pathname === '/login' || pathname === '/signup') {
     const nextPath = request.nextUrl.searchParams.get('next') || '/';
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = nextPath.startsWith('/') ? nextPath : '/';

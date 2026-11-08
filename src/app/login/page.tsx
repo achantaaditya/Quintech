@@ -3,11 +3,12 @@
 import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Lock, Mail, Eye, EyeOff, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Lock, Eye, EyeOff, ShieldCheck, AlertCircle, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { GradientBackground } from '@/components/ui/gradient-background';
+import { SocialAuthButtons } from '@/components/auth/social-auth-buttons';
 
 function LoginForm() {
   const router = useRouter();
@@ -56,7 +57,7 @@ function LoginForm() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-6 bg-slate-950">
+    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-slate-950 py-12">
       <GradientBackground />
 
       <div className="relative z-10 w-full max-w-md">
@@ -70,14 +71,29 @@ function LoginForm() {
               QUINTECH
             </span>
           </Link>
-          <h1 className="text-xl font-bold text-white tracking-tight">Corporate Portal Authentication</h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Secure entry is required to access company services &amp; projects.
+          <h1 className="text-2xl font-bold text-white tracking-tight">Welcome Back</h1>
+          <p className="text-xs text-slate-400 mt-1 max-w-xs mx-auto">
+            Sign in to continue to QUINTECH TECHNOLOGIES corporate portal.
           </p>
         </div>
 
         {/* Card */}
-        <Card variant="gradient" className="p-7 sm:p-8 rounded-3xl border border-slate-800/80 shadow-2xl">
+        <Card variant="gradient" className="p-7 sm:p-8 rounded-3xl border border-slate-800/80 shadow-2xl backdrop-blur-xl">
+          {/* Social Sign-In Buttons */}
+          <div className="mb-6">
+            <SocialAuthButtons next={next} onError={(msg) => setError(msg)} />
+          </div>
+
+          {/* Divider */}
+          <div className="relative my-6 flex items-center">
+            <div className="flex-grow border-t border-slate-800" />
+            <span className="flex-shrink mx-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              Or continue with email
+            </span>
+            <div className="flex-grow border-t border-slate-800" />
+          </div>
+
+          {/* Error Message */}
           {error && (
             <div className="mb-5 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start gap-2.5 text-xs text-red-400">
               <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
@@ -85,10 +101,10 @@ function LoginForm() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <Input
-                label="Corporate Email"
+                label="Corporate or Personal Email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -138,16 +154,24 @@ function LoginForm() {
               isLoading={isLoading}
               className="mt-2"
             >
-              Sign In to Portal
+              <span>Sign In to Portal</span>
+              <ArrowRight className="h-4 w-4 ml-1" />
             </Button>
           </form>
 
-          {/* Access Policy Notice */}
-          <div className="mt-6 pt-5 border-t border-slate-800/80 text-center">
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Account provisioning is restricted to authorized stakeholders. Contact your administrator to request an invite.
+          {/* Create Account Link */}
+          <div className="mt-6 pt-5 border-t border-slate-800/80 text-center space-y-3">
+            <p className="text-xs text-slate-400">
+              Don&apos;t have an account?{' '}
+              <Link
+                href={`/signup${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`}
+                className="font-semibold text-blue-400 hover:text-blue-300 transition-colors ml-1"
+              >
+                Create an account &rarr;
+              </Link>
             </p>
-            <div className="mt-4">
+
+            <div className="pt-2">
               <Link
                 href="/admin/login"
                 className="text-xs font-semibold text-slate-400 hover:text-white transition-colors inline-flex items-center gap-1.5"
