@@ -39,6 +39,8 @@ export async function GET() {
       azure: Boolean(external.azure),
       github: Boolean(external.github),
       email: Boolean(external.email ?? true),
+      phone: Boolean(external.phone),
+      smsProvider: data?.sms_provider || null,
       supabaseCallbackUrl: `${supabaseUrl}/auth/v1/callback`,
     });
   } catch (error) {
