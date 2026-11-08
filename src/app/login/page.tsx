@@ -19,9 +19,7 @@ function LoginForm() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(
-    urlError === 'configuration_required'
-      ? 'Database & authentication services are being configured. Please check back shortly.'
-      : urlError === 'auth_callback_failed'
+    urlError === 'auth_callback_failed'
       ? 'Authentication link has expired or is invalid. Please sign in.'
       : ''
   );

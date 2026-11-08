@@ -36,10 +36,8 @@ export async function updateSession(request: NextRequest) {
     if (isPublic) {
       return supabaseResponse;
     }
-    // Block all access to protected content; redirect to login
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = '/login';
-    loginUrl.searchParams.set('error', 'configuration_required');
     return NextResponse.redirect(loginUrl);
   }
 
