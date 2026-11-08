@@ -9,7 +9,6 @@ const PUBLIC_PATHS = [
   '/login',
   '/signup',
   '/verify-email',
-  '/verify-otp',
   '/forgot-password',
   '/reset-password',
   '/unauthorized',
@@ -111,7 +110,6 @@ export async function updateSession(request: NextRequest) {
     !user.email_confirmed_at &&
     user.app_metadata?.provider === 'email' &&
     pathname !== '/verify-email' &&
-    pathname !== '/verify-otp' &&
     !pathname.startsWith('/api/auth')
   ) {
     const verifyUrl = request.nextUrl.clone();
