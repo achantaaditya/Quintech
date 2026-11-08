@@ -100,12 +100,14 @@ export function SocialAuthButtons({ next = '/', onError }: SocialAuthButtonsProp
       let message = `Unable to sign in with ${providerName}. Please try again or use email login.`;
 
       if (err instanceof Error) {
-        if (
+        if (err.message.includes('missing OAuth secret')) {
+          message = `${providerName} Sign-In is missing the OAuth Client Secret in Supabase. Please enter the Client Secret in Supabase Dashboard (Authentication -> Providers -> Google).`;
+        } else if (
           err.message.includes('provider is not enabled') ||
           err.message.includes('Unsupported provider') ||
           err.message.includes('validation_failed')
         ) {
-          message = `${providerName} Sign-In is not yet enabled in the Supabase Dashboard. Please enter the Client ID and Client Secret in Supabase Auth Providers.`;
+          message = `${providerName} Sign-In is not fully configured in Supabase. Please verify the Client ID and Client Secret in Supabase Auth Providers.`;
         } else if (err.message) {
           message = err.message;
         }
