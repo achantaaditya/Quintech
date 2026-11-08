@@ -1,18 +1,24 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { Shield, Eye, EyeOff, AlertCircle, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
-import { Lock, Mail } from 'lucide-react';
+import { GradientBackground } from '@/components/ui/gradient-background';
 
-export default function AdminLoginPage() {
+function AdminLoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const next = searchParams.get('next') || '/admin';
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,76 +26,141 @@ export default function AdminLoginPage() {
     setError('');
 
     try {
-      const { createClient } = await import('@/lib/supabase/client');
-      const supabase = createClient();
-
-      const { error: authError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+      // 1. Authenticate through the rate-limited server-side auth route
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, next: '/admin' }),
       });
 
-      if (authError) {
-        setError(authError.message);
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || 'Invalid administrative credentials.');
         return;
       }
 
-      router.push('/admin');
+      // 2. Verify admin authorization with the database
+      const { createClient } = await import('@/lib/supabase/client');
+      const supabase = createClient();
+      
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        setError('Authentication session could not be established.');
+        return;
+      }
+
+      const { data: adminRecord, error: adminCheckError } = await supabase
+        .from('admin_users')
+        .select('admin_role, is_active')
+        .eq('user_id', user.id)
+        .eq('is_active', true)
+        .maybeSingle();
+
+      if (adminCheckError || !adminRecord) {
+        // User is authenticated but NOT an administrator
+        await fetch('/api/auth/signout', { method: 'POST' });
+        router.push('/unauthorized');
+        return;
+      }
+
+      router.push(next.startsWith('/admin') ? next : '/admin');
       router.refresh();
     } catch {
-      setError('An unexpected error occurred. Please check your Supabase configuration.');
+      setError('An error occurred during administrative authentication.');
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4">
-      <div className="w-full max-w-md">
-        {/* Logo */}
+    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-6 bg-slate-950">
+      <GradientBackground />
+
+      <div className="relative z-10 w-full max-w-md">
+        {/* Header */}
         <div className="text-center mb-8">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center mx-auto mb-4">
-            <span className="text-white font-bold text-xl">Q</span>
+          <Link href="/login" className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors mb-4">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Switch to Standard Login
+          </Link>
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/30 border border-cyan-500/40 flex items-center justify-center mx-auto mb-3 shadow-xl shadow-cyan-500/10">
+            <Shield className="h-6 w-6 text-cyan-400" />
           </div>
-          <h1 className="text-2xl font-bold text-white">Admin Dashboard</h1>
-          <p className="text-sm text-slate-500 mt-1">QUINTECH TECHNOLOGIES</p>
+          <h1 className="text-2xl font-bold text-white tracking-tight">Administrator Gateway</h1>
+          <p className="text-xs text-slate-400 mt-1">
+            Restricted access point for QUINTECH executive officers &amp; administrators.
+          </p>
         </div>
 
-        <Card variant="gradient" className="p-8">
-          <form onSubmit={handleLogin} className="space-y-6">
-            {error && (
-              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-sm text-red-400">
-                {error}
-              </div>
-            )}
+        <Card variant="gradient" className="p-7 sm:p-8 rounded-3xl border border-slate-800/80 shadow-2xl">
+          {error && (
+            <div className="mb-5 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start gap-2.5 text-xs text-red-400">
+              <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
 
+          <form onSubmit={handleLogin} className="space-y-5">
             <Input
-              label="Email"
+              label="Administrator Email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@quintech.tech"
               required
+              autoComplete="username"
             />
 
-            <Input
-              label="Password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              required
-            />
+            <div className="relative">
+              <Input
+                label="Master Password"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••••••"
+                required
+                autoComplete="current-password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3.5 top-9 text-slate-400 hover:text-white transition-colors"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
 
-            <Button type="submit" fullWidth size="lg" isLoading={isLoading}>
-              Sign In
+            <Button
+              type="submit"
+              size="lg"
+              fullWidth
+              isLoading={isLoading}
+              className="mt-2 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500"
+            >
+              Verify Administrative Access
             </Button>
           </form>
 
-          <p className="text-center text-xs text-slate-600 mt-6">
-            Only authorized administrators can access this area.
-          </p>
+          <div className="mt-6 pt-5 border-t border-slate-800 text-center">
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              Every login attempt and administrative session is audited and cryptographically verified.
+            </p>
+          </div>
         </Card>
       </div>
     </div>
+  );
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-500">Verifying security parameters...</div>}>
+      <AdminLoginForm />
+    </Suspense>
   );
 }

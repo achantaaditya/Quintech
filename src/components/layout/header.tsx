@@ -5,16 +5,25 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Sun, Moon, ArrowRight } from 'lucide-react';
+import { Menu, X, Sun, Moon, ArrowRight, LogOut, Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { mainNavItems } from '@/config/navigation';
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+
+  const isAuthPage =
+    pathname.startsWith('/login') ||
+    pathname.startsWith('/admin/login') ||
+    pathname.startsWith('/forgot-password') ||
+    pathname.startsWith('/reset-password') ||
+    pathname.startsWith('/unauthorized');
 
   useEffect(() => setMounted(true), []);
 
@@ -28,10 +37,46 @@ export function Header() {
     setIsMobileMenuOpen(false);
   }, [pathname]);
 
+  // Check current session state on client
+  useEffect(() => {
+    async function checkAuth() {
+      try {
+        const { createClient } = await import('@/lib/supabase/client');
+        const supabase = createClient();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+
+        if (user) {
+          setUserEmail(user.email || null);
+          const { data: adminRecord } = await supabase
+            .from('admin_users')
+            .select('id')
+            .eq('user_id', user.id)
+            .eq('is_active', true)
+            .maybeSingle();
+
+          setIsAdmin(!!adminRecord);
+        } else {
+          setUserEmail(null);
+          setIsAdmin(false);
+        }
+      } catch {
+        // Fallback if Supabase is unconfigured
+      }
+    }
+
+    if (!isAuthPage) {
+      checkAuth();
+    }
+  }, [pathname, isAuthPage]);
+
   // Lock body scroll when mobile menu is open
   useEffect(() => {
     document.body.style.overflow = isMobileMenuOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, [isMobileMenuOpen]);
 
   return (
@@ -62,23 +107,40 @@ export function Header() {
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-1">
-            {mainNavItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  'px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-200',
-                  pathname === item.href
-                    ? 'text-blue-400 bg-blue-500/10'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
-                )}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
+          {/* Desktop Navigation - Hidden on Auth Pages */}
+          {!isAuthPage && (
+            <div className="hidden lg:flex items-center gap-1">
+              {mainNavItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    'px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-200',
+                    pathname === item.href
+                      ? 'text-blue-400 bg-blue-500/10'
+                      : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                  )}
+                >
+                  {item.label}
+                </Link>
+              ))}
+
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  className={cn(
+                    'px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-200 flex items-center gap-1.5',
+                    pathname.startsWith('/admin')
+                      ? 'text-cyan-400 bg-cyan-500/10'
+                      : 'text-cyan-400/80 hover:text-cyan-300 hover:bg-cyan-500/10'
+                  )}
+                >
+                  <Shield className="h-3.5 w-3.5" />
+                  Admin
+                </Link>
+              )}
+            </div>
+          )}
 
           {/* Right Side Actions */}
           <div className="flex items-center gap-3">
@@ -93,72 +155,107 @@ export function Header() {
               </button>
             )}
 
-            {/* CTA Button - Desktop */}
-            <Link
-              href="/contact"
-              className="hidden lg:inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-blue-500 rounded-xl hover:from-blue-500 hover:to-blue-400 transition-all duration-200 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40"
-            >
-              Get in Touch
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            {!isAuthPage ? (
+              <>
+                {/* CTA Button - Desktop */}
+                <Link
+                  href="/contact"
+                  className="hidden lg:inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-gradient-to-r from-blue-600 to-blue-500 rounded-xl hover:from-blue-500 hover:to-blue-400 transition-all duration-200 shadow-md shadow-blue-500/20"
+                >
+                  Get in Touch
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
 
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"
-              aria-label="Toggle mobile menu"
-              aria-expanded={isMobileMenuOpen}
-            >
-              {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
+                {/* Sign Out Button */}
+                <a
+                  href="/api/auth/signout"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-colors border border-slate-800"
+                  title="Sign out of your session"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Sign Out
+                </a>
+
+                {/* Mobile Menu Button */}
+                <button
+                  onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                  className="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"
+                  aria-label="Toggle mobile menu"
+                  aria-expanded={isMobileMenuOpen}
+                >
+                  {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/login"
+                className="text-xs font-medium text-slate-400 hover:text-white transition-colors"
+              >
+                Portal Entry
+              </Link>
+            )}
           </div>
         </div>
       </nav>
 
       {/* Mobile Menu */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
-            className="lg:hidden bg-slate-950/95 backdrop-blur-xl border-b border-slate-800/50 overflow-hidden"
-          >
-            <div className="px-4 py-6 space-y-1 max-h-[calc(100vh-4rem)] overflow-y-auto">
-              {mainNavItems.map((item, index) => (
-                <motion.div
-                  key={item.href}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                >
-                  <Link
-                    href={item.href}
-                    className={cn(
-                      'block px-4 py-3 rounded-xl text-base font-medium transition-colors',
-                      pathname === item.href
-                        ? 'text-blue-400 bg-blue-500/10'
-                        : 'text-slate-300 hover:text-white hover:bg-slate-800/50'
-                    )}
+      {!isAuthPage && (
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
+              className="lg:hidden bg-slate-950/95 backdrop-blur-xl border-b border-slate-800/50 overflow-hidden"
+            >
+              <div className="px-4 py-6 space-y-1 max-h-[calc(100vh-4rem)] overflow-y-auto">
+                {mainNavItems.map((item, index) => (
+                  <motion.div
+                    key={item.href}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: index * 0.05 }}
                   >
-                    {item.label}
-                  </Link>
-                </motion.div>
-              ))}
-              <div className="pt-4 px-4">
-                <Link
-                  href="/contact"
-                  className="flex items-center justify-center gap-2 w-full px-5 py-3 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-blue-500 rounded-xl hover:from-blue-500 hover:to-blue-400 transition-all duration-200"
-                >
-                  Get in Touch
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
+                    <Link
+                      href={item.href}
+                      className={cn(
+                        'block px-4 py-3 rounded-xl text-base font-medium transition-colors',
+                        pathname === item.href
+                          ? 'text-blue-400 bg-blue-500/10'
+                          : 'text-slate-300 hover:text-white hover:bg-slate-900'
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  </motion.div>
+                ))}
+
+                {isAdmin && (
+                  <div className="pt-2">
+                    <Link
+                      href="/admin"
+                      className="block px-4 py-3 rounded-xl text-base font-medium text-cyan-400 bg-cyan-500/10"
+                    >
+                      Administrator Dashboard
+                    </Link>
+                  </div>
+                )}
+
+                <div className="pt-4 border-t border-slate-800/80">
+                  <a
+                    href="/api/auth/signout"
+                    className="flex items-center gap-2 px-4 py-3 rounded-xl text-base font-medium text-red-400 hover:bg-red-500/10 transition-colors"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Sign Out
+                  </a>
+                </div>
               </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      )}
     </header>
   );
 }

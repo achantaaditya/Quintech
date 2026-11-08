@@ -173,15 +173,50 @@ export interface NewsletterSubscriber {
   created_at: string;
 }
 
+export interface Profile {
+  id: string;
+  email: string;
+  full_name: string | null;
+  phone: string | null;
+  avatar_url: string | null;
+  role: 'user' | 'client' | 'employee' | 'administrator';
+  account_status: 'active' | 'suspended' | 'pending';
+  email_verified: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface AdminUser {
   id: string;
   user_id: string;
   email: string;
   full_name: string;
-  role: 'super_admin' | 'administrator' | 'content_manager';
+  admin_role: 'super_admin' | 'administrator' | 'content_manager';
   is_active: boolean;
   created_at: string;
   updated_at: string;
+}
+
+export interface LoginActivity {
+  id: string;
+  user_id: string | null;
+  email: string | null;
+  login_time: string;
+  login_status: 'success' | 'failed';
+  authentication_method: string;
+  user_agent: string | null;
+  ip_address: string | null;
+  created_at: string;
+}
+
+export interface AuditLog {
+  id: string;
+  actor_user_id: string | null;
+  action: string;
+  resource_type: string;
+  resource_id: string | null;
+  timestamp: string;
+  metadata: Record<string, unknown>;
 }
 
 export interface Solution {

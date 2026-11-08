@@ -1,0 +1,174 @@
+'use client';
+
+import { useState, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { Lock, Mail, Eye, EyeOff, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
+import { GradientBackground } from '@/components/ui/gradient-background';
+
+function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const next = searchParams.get('next') || '/';
+  const urlError = searchParams.get('error');
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState(
+    urlError === 'configuration_required'
+      ? 'Database & authentication services are being configured. Please check back shortly.'
+      : urlError === 'auth_callback_failed'
+      ? 'Authentication link has expired or is invalid. Please sign in.'
+      : ''
+  );
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError('');
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, next }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || 'Invalid email or password.');
+        return;
+      }
+
+      // Successful login - redirect to authorized destination
+      const destination = data.redirectUrl || next || '/';
+      router.push(destination);
+      router.refresh();
+    } catch {
+      setError('An error occurred during authentication. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-6 bg-slate-950">
+      <GradientBackground />
+
+      <div className="relative z-10 w-full max-w-md">
+        {/* Brand Header */}
+        <div className="text-center mb-8">
+          <Link href="/" className="inline-flex items-center gap-2 mb-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/25">
+              <span className="text-white font-bold text-lg">Q</span>
+            </div>
+            <span className="text-2xl font-bold tracking-wider bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+              QUINTECH
+            </span>
+          </Link>
+          <h1 className="text-xl font-bold text-white tracking-tight">Corporate Portal Authentication</h1>
+          <p className="text-xs text-slate-400 mt-1">
+            Secure entry is required to access company services &amp; projects.
+          </p>
+        </div>
+
+        {/* Card */}
+        <Card variant="gradient" className="p-7 sm:p-8 rounded-3xl border border-slate-800/80 shadow-2xl">
+          {error && (
+            <div className="mb-5 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start gap-2.5 text-xs text-red-400">
+              <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <Input
+                label="Corporate Email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@quintech.tech"
+                required
+                autoComplete="email"
+              />
+            </div>
+
+            <div className="relative">
+              <Input
+                label="Password"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••••••"
+                required
+                autoComplete="current-password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3.5 top-9 text-slate-400 hover:text-white transition-colors"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between text-xs pt-1">
+              <span className="text-slate-500 flex items-center gap-1">
+                <ShieldCheck className="h-3.5 w-3.5 text-blue-400" />
+                256-bit Encrypted
+              </span>
+              <Link
+                href="/forgot-password"
+                className="text-blue-400 hover:text-blue-300 transition-colors font-medium"
+              >
+                Forgot password?
+              </Link>
+            </div>
+
+            <Button
+              type="submit"
+              size="lg"
+              fullWidth
+              isLoading={isLoading}
+              className="mt-2"
+            >
+              Sign In to Portal
+            </Button>
+          </form>
+
+          {/* Access Policy Notice */}
+          <div className="mt-6 pt-5 border-t border-slate-800/80 text-center">
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Account provisioning is restricted to authorized stakeholders. Contact your administrator to request an invite.
+            </p>
+            <div className="mt-4">
+              <Link
+                href="/admin/login"
+                className="text-xs font-semibold text-slate-400 hover:text-white transition-colors inline-flex items-center gap-1.5"
+              >
+                <Lock className="h-3 w-3 text-cyan-400" />
+                Administrator Login &rarr;
+              </Link>
+            </div>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-500">Loading security portal...</div>}>
+      <LoginForm />
+    </Suspense>
+  );
+}
