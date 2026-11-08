@@ -26,6 +26,7 @@ function SignupForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get('next') || '/';
+  const urlError = searchParams.get('error');
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -37,7 +38,13 @@ function SignupForm() {
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [agreePrivacy, setAgreePrivacy] = useState(false);
 
-  const [error, setError] = useState('');
+  const [error, setError] = useState(
+    urlError === 'auth_callback_failed'
+      ? 'Authentication was interrupted or the session link expired. Please try again.'
+      : urlError === 'access_denied'
+      ? 'Registration was cancelled on the provider authorization screen.'
+      : urlError || ''
+  );
   const [isLoading, setIsLoading] = useState(false);
 
   // Live Password Validation Requirements

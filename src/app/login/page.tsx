@@ -21,8 +21,12 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(
     urlError === 'auth_callback_failed'
-      ? 'Authentication link has expired or is invalid. Please sign in.'
-      : ''
+      ? 'Authentication was interrupted or the session link expired. Please sign in.'
+      : urlError === 'access_denied'
+      ? 'Sign-in was cancelled on the provider authorization screen.'
+      : urlError === 'auth_config_missing'
+      ? 'Authentication service is being configured. Please contact the administrator.'
+      : urlError || ''
   );
   const [isLoading, setIsLoading] = useState(false);
 
