@@ -36,9 +36,15 @@ import {
   Check,
   Server,
   Terminal,
-  Smartphone,
   Globe,
   CheckCheck,
+  Download,
+  Trash2,
+  FileText,
+  FileCheck,
+  Cookie,
+  Building,
+  UserCheck,
 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -96,6 +102,7 @@ type TabType =
   | 'notifications'
   | 'account-settings'
   | 'security'
+  | 'privacy'
   | 'support';
 
 function DashboardContent() {
@@ -165,6 +172,25 @@ function DashboardContent() {
     text: string;
   } | null>(null);
 
+  // Privacy Rights State
+  const [privacyRequests, setPrivacyRequests] = useState<any[]>([]);
+  const [isDownloadingData, setIsDownloadingData] = useState(false);
+  const [showDeletionConfirm, setShowDeletionConfirm] = useState(false);
+  const [deletionEmailInput, setDeletionEmailInput] = useState('');
+  const [isSubmittingDeletion, setIsSubmittingDeletion] = useState(false);
+  const [deletionStatus, setDeletionStatus] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+
+  const [privacyInquirySubject, setPrivacyInquirySubject] = useState('');
+  const [privacyInquiryMessage, setPrivacyInquiryMessage] = useState('');
+  const [isSubmittingInquiry, setIsSubmittingInquiry] = useState(false);
+  const [privacyInquiryStatus, setPrivacyInquiryStatus] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+
   // Notifications Filter State
   const [notificationFilter, setNotificationFilter] = useState<'all' | 'unread'>('all');
 
@@ -220,6 +246,13 @@ function DashboardContent() {
           .then((r) => r.json())
           .then((d) => {
             if (d.preferences) setPreferences(d.preferences);
+          })
+          .catch(() => {});
+
+        fetch('/api/user/privacy-request')
+          .then((r) => r.json())
+          .then((d) => {
+            if (d.requests) setPrivacyRequests(d.requests);
           })
           .catch(() => {});
       } catch {
@@ -461,6 +494,116 @@ function DashboardContent() {
       setSupportStatus({ type: 'error', text: 'Network error. Please try again.' });
     } finally {
       setIsSendingSupport(false);
+    }
+  };
+
+  // Handle Download Personal Data (GDPR / DPDPA export)
+  const handleDownloadData = async () => {
+    setIsDownloadingData(true);
+    try {
+      const res = await fetch('/api/user/privacy-data');
+      if (!res.ok) throw new Error('Failed to generate data export');
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `quintech-personal-data-${profile?.id?.slice(0, 8) || 'export'}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    } catch {
+      alert('Failed to download data package. Please try again or contact privacy support.');
+    } finally {
+      setIsDownloadingData(false);
+    }
+  };
+
+  // Handle Account Deletion Request
+  const handleRequestDeletion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (deletionEmailInput.trim().toLowerCase() !== profile?.email.toLowerCase()) {
+      setDeletionStatus({
+        type: 'error',
+        text: 'Entered email does not match your registered account email.',
+      });
+      return;
+    }
+
+    setIsSubmittingDeletion(true);
+    setDeletionStatus(null);
+
+    try {
+      const res = await fetch('/api/user/privacy-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          requestType: 'account_deletion',
+          subject: 'Official Request for Account Deletion and Data Scrubbing',
+          message: 'User initiated account deletion request via dashboard portal.',
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setDeletionStatus({ type: 'error', text: data.error || 'Failed to submit deletion request.' });
+      } else {
+        setDeletionStatus({
+          type: 'success',
+          text: `Account deletion request registered successfully (${data.requestNumber}). A 30-day grace period has begun.`,
+        });
+        setShowDeletionConfirm(false);
+        setDeletionEmailInput('');
+        fetch('/api/user/privacy-request')
+          .then((r) => r.json())
+          .then((d) => setPrivacyRequests(d.requests || []))
+          .catch(() => {});
+      }
+    } catch {
+      setDeletionStatus({ type: 'error', text: 'Network error. Please try again.' });
+    } finally {
+      setIsSubmittingDeletion(false);
+    }
+  };
+
+  // Handle Privacy Inquiry Submission
+  const handlePrivacyInquiry = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!privacyInquirySubject.trim() || !privacyInquiryMessage.trim()) return;
+
+    setIsSubmittingInquiry(true);
+    setPrivacyInquiryStatus(null);
+
+    try {
+      const res = await fetch('/api/user/privacy-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          requestType: 'privacy_inquiry',
+          subject: privacyInquirySubject,
+          message: privacyInquiryMessage,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setPrivacyInquiryStatus({ type: 'error', text: data.error || 'Failed to submit inquiry.' });
+      } else {
+        setPrivacyInquiryStatus({
+          type: 'success',
+          text: `Inquiry registered with reference ${data.requestNumber}. Our Privacy Officer will respond within 48 hours.`,
+        });
+        setPrivacyInquirySubject('');
+        setPrivacyInquiryMessage('');
+        fetch('/api/user/privacy-request')
+          .then((r) => r.json())
+          .then((d) => setPrivacyRequests(d.requests || []))
+          .catch(() => {});
+      }
+    } catch {
+      setPrivacyInquiryStatus({ type: 'error', text: 'Network error. Please try again.' });
+    } finally {
+      setIsSubmittingInquiry(false);
     }
   };
 
@@ -773,6 +916,25 @@ function DashboardContent() {
                   <ChevronRight
                     className={`h-4 w-4 hidden lg:block ${
                       activeTab === 'security' ? 'opacity-100' : 'opacity-40'
+                    }`}
+                  />
+                </button>
+
+                <button
+                  onClick={() => handleTabChange('privacy')}
+                  className={`flex items-center justify-between gap-3 px-4 py-3 rounded-2xl text-xs font-semibold transition-all whitespace-nowrap lg:whitespace-normal w-full text-left ${
+                    activeTab === 'privacy'
+                      ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-500/25'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <FileText className="h-4 w-4" />
+                    <span>Privacy &amp; Data Rights</span>
+                  </div>
+                  <ChevronRight
+                    className={`h-4 w-4 hidden lg:block ${
+                      activeTab === 'privacy' ? 'opacity-100' : 'opacity-40'
                     }`}
                   />
                 </button>
@@ -2031,7 +2193,394 @@ function DashboardContent() {
             )}
 
             {/* ============================================================ */}
-            {/* 8. HELP & SUPPORT TAB */}
+            {/* 8. PRIVACY & DATA RIGHTS TAB */}
+            {/* ============================================================ */}
+            {activeTab === 'privacy' && (
+              <div className="space-y-6 animate-fadeIn">
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <FileText className="h-5 w-5 text-blue-500" />
+                    <span>Privacy &amp; Data Rights Management</span>
+                  </h2>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                    Exercise your data protection rights under GDPR &amp; Indian DPDPA 2023, access personal records, or request account erasure.
+                  </p>
+                </div>
+
+                {/* Section A: Governance & Legal Consent Status */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <Card variant="glass" className="p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                        Legal Consent Status
+                      </span>
+                      <span className="p-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                        <CheckCircle2 className="h-4 w-4" />
+                      </span>
+                    </div>
+
+                    <div className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+                      <div className="flex items-center justify-between">
+                        <span>Terms &amp; Conditions:</span>
+                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                          v2026.1 (Active)
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span>Privacy Policy:</span>
+                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                          v2026.1 (Active)
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span>Encryption Standard:</span>
+                        <span className="font-semibold text-blue-600 dark:text-cyan-400">
+                          TLS 1.3 / 256-Bit
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center gap-4 text-[11px]">
+                      <Link
+                        href="/terms-and-conditions"
+                        target="_blank"
+                        className="text-blue-600 dark:text-cyan-400 hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>View Terms</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </Link>
+                      <span>&bull;</span>
+                      <Link
+                        href="/privacy-policy"
+                        target="_blank"
+                        className="text-blue-600 dark:text-cyan-400 hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>View Privacy Policy</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </Link>
+                    </div>
+                  </Card>
+
+                  <Card variant="glass" className="p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                        Data Controller &amp; Desk
+                      </span>
+                      <span className="p-1.5 rounded-xl bg-blue-500/10 text-blue-600 dark:text-cyan-400">
+                        <Building className="h-4 w-4" />
+                      </span>
+                    </div>
+
+                    <div className="space-y-1 text-xs text-slate-700 dark:text-slate-300">
+                      <p className="font-bold text-slate-900 dark:text-white">QUINTECH TECHNOLOGIES</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Data Protection &amp; Privacy Officer
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Location: Hyderabad, Telangana, India
+                      </p>
+                      <p className="text-[11px] text-blue-600 dark:text-cyan-400">
+                        Email: contact@quintech.tech
+                      </p>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
+                      <Link
+                        href="/cookie-policy"
+                        target="_blank"
+                        className="text-[11px] text-blue-600 dark:text-cyan-400 hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>View Cookie Policy</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </Link>
+                    </div>
+                  </Card>
+                </div>
+
+                {/* Section B: Data Portability & Access (Download JSON) */}
+                <Card variant="glass" className="p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <Download className="h-4 w-4 text-blue-500" />
+                        <span>Download Personal Data Package (Portability)</span>
+                      </h3>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 max-w-xl leading-relaxed">
+                        Under GDPR Article 20 and Indian DPDPA 2023, you have the right to receive an export of your personal profile, credentials metadata, login logs, and consent audit trails in standard JSON format.
+                      </p>
+                    </div>
+
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={handleDownloadData}
+                      isLoading={isDownloadingData}
+                      leftIcon={<Download className="h-4 w-4" />}
+                      className="flex-shrink-0"
+                    >
+                      Export My Data (JSON)
+                    </Button>
+                  </div>
+                </Card>
+
+                {/* Section C: Data Correction & Cookie Preferences */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <Card variant="glass" className="p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <UserCheck className="h-4 w-4 text-emerald-500" />
+                      <h3 className="text-xs font-bold text-slate-900 dark:text-white">
+                        Right to Rectification
+                      </h3>
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                      Need to correct your full name or contact phone? You can update your profile directly in your workspace.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleTabChange('profile')}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-cyan-400 hover:underline pt-1"
+                    >
+                      <span>Go to Profile Editor</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </Card>
+
+                  <Card variant="glass" className="p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <Cookie className="h-4 w-4 text-purple-500" />
+                      <h3 className="text-xs font-bold text-slate-900 dark:text-white">
+                        Cookie &amp; Tracking Consent
+                      </h3>
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                      Manage non-essential telemetry, analytics cookies, and UI preference cookies.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (typeof window !== 'undefined') {
+                          window.dispatchEvent(new CustomEvent('open-cookie-preferences'));
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline pt-1 cursor-pointer"
+                    >
+                      <span>Open Cookie Preferences Center</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </button>
+                  </Card>
+                </div>
+
+                {/* Section D: Account Deletion (Real Workflow!) */}
+                <Card variant="glass" className="p-6 border border-red-500/30 bg-red-500/5 dark:bg-red-500/5 space-y-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="space-y-1">
+                      <h3 className="text-sm font-bold text-red-600 dark:text-red-400 flex items-center gap-2">
+                        <Trash2 className="h-4 w-4" />
+                        <span>Account Deletion &amp; Data Erasure (Right to Be Forgotten)</span>
+                      </h3>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 max-w-xl leading-relaxed">
+                        Requesting account deletion will permanently deactivate your corporate credentials, scrub your personal data, and revoke access to all enterprise portals following a 30-day statutory grace period.
+                      </p>
+                    </div>
+
+                    {!showDeletionConfirm && (
+                      <Button
+                        type="button"
+                        variant="danger"
+                        size="sm"
+                        onClick={() => setShowDeletionConfirm(true)}
+                        leftIcon={<Trash2 className="h-4 w-4" />}
+                        className="flex-shrink-0"
+                      >
+                        Request Deletion
+                      </Button>
+                    )}
+                  </div>
+
+                  {deletionStatus && (
+                    <div
+                      className={`p-3.5 rounded-xl text-xs flex items-center gap-2.5 ${
+                        deletionStatus.type === 'success'
+                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                          : 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20'
+                      }`}
+                    >
+                      {deletionStatus.type === 'success' ? (
+                        <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
+                      ) : (
+                        <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                      )}
+                      <span>{deletionStatus.text}</span>
+                    </div>
+                  )}
+
+                  {showDeletionConfirm && (
+                    <form
+                      onSubmit={handleRequestDeletion}
+                      className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-red-500/40 space-y-3 pt-3"
+                    >
+                      <p className="text-xs font-bold text-red-600 dark:text-red-400">
+                        Are you sure you want to request account deletion?
+                      </p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                        To confirm this irreversible action, please enter your registered email address:{' '}
+                        <strong>{profile.email}</strong>
+                      </p>
+
+                      <Input
+                        type="email"
+                        value={deletionEmailInput}
+                        onChange={(e) => setDeletionEmailInput(e.target.value)}
+                        placeholder={profile.email}
+                        required
+                        className="text-xs"
+                      />
+
+                      <div className="flex items-center justify-end gap-2 pt-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setShowDeletionConfirm(false);
+                            setDeletionEmailInput('');
+                            setDeletionStatus(null);
+                          }}
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          type="submit"
+                          variant="danger"
+                          size="sm"
+                          isLoading={isSubmittingDeletion}
+                          disabled={
+                            deletionEmailInput.trim().toLowerCase() !== profile.email.toLowerCase()
+                          }
+                        >
+                          Confirm &amp; Register Deletion Request
+                        </Button>
+                      </div>
+                    </form>
+                  )}
+                </Card>
+
+                {/* Section E: Contact Privacy Officer Form */}
+                <Card variant="glass" className="p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Mail className="h-4 w-4 text-blue-500" />
+                    <span>Contact Privacy &amp; Data Protection Officer</span>
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                    Have specific questions regarding our data governance, sub-processors, or wish to register an official inquiry? Send a secure message directly to our privacy desk.
+                  </p>
+
+                  <form onSubmit={handlePrivacyInquiry} className="space-y-4">
+                    {privacyInquiryStatus && (
+                      <div
+                        className={`p-3.5 rounded-xl text-xs flex items-center gap-2.5 ${
+                          privacyInquiryStatus.type === 'success'
+                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                            : 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20'
+                        }`}
+                      >
+                        {privacyInquiryStatus.type === 'success' ? (
+                          <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
+                        ) : (
+                          <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                        )}
+                        <span>{privacyInquiryStatus.text}</span>
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        Inquiry Subject *
+                      </label>
+                      <Input
+                        type="text"
+                        value={privacyInquirySubject}
+                        onChange={(e) => setPrivacyInquirySubject(e.target.value)}
+                        placeholder="e.g., Query regarding personal data retention or subprocessor list"
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        Detailed Privacy Message *
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={privacyInquiryMessage}
+                        onChange={(e) => setPrivacyInquiryMessage(e.target.value)}
+                        placeholder="Provide details about your privacy inquiry, request, or concern..."
+                        required
+                        className="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+
+                    <div className="flex justify-end">
+                      <Button
+                        type="submit"
+                        size="sm"
+                        isLoading={isSubmittingInquiry}
+                        leftIcon={<Send className="h-4 w-4" />}
+                      >
+                        Submit Privacy Inquiry
+                      </Button>
+                    </div>
+                  </form>
+                </Card>
+
+                {/* Section F: Past Privacy Requests Table */}
+                {privacyRequests && privacyRequests.length > 0 && (
+                  <Card variant="glass" className="p-6 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                      <FileCheck className="h-4 w-4 text-purple-500" />
+                      <span>Your Registered Privacy Requests</span>
+                    </h3>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 font-semibold">
+                            <th className="pb-3 pl-2">Request ID</th>
+                            <th className="pb-3">Type</th>
+                            <th className="pb-3">Status</th>
+                            <th className="pb-3 pr-2 text-right">Date</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                          {privacyRequests.map((req) => (
+                            <tr key={req.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
+                              <td className="py-3 pl-2 font-mono font-bold text-blue-600 dark:text-cyan-400">
+                                {req.request_number || req.id.slice(0, 8)}
+                              </td>
+                              <td className="py-3 text-slate-700 dark:text-slate-300 capitalize">
+                                {req.request_type?.replace(/_/g, ' ') || 'General Request'}
+                              </td>
+                              <td className="py-3">
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 capitalize">
+                                  {req.status || 'Pending Review'}
+                                </span>
+                              </td>
+                              <td className="py-3 pr-2 text-right text-slate-400 font-mono text-[11px]">
+                                {new Date(req.created_at).toLocaleDateString()}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </Card>
+                )}
+              </div>
+            )}
+
+            {/* ============================================================ */}
+            {/* 9. HELP & SUPPORT TAB */}
             {/* ============================================================ */}
             {activeTab === 'support' && (
               <div className="space-y-6 animate-fadeIn">

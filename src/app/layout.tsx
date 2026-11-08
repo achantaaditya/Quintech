@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import { ThemeProvider } from '@/components/layout/theme-provider';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
+import { CookieConsentBanner } from '@/components/legal/cookie-consent-banner';
 import './globals.css';
 
 const geistSans = Geist({
@@ -78,6 +79,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header />
           <main className="flex-1 pt-16 lg:pt-20">{children}</main>
           <Footer />
+          <CookieConsentBanner />
         </ThemeProvider>
       </body>
     </html>

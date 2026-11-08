@@ -36,6 +36,8 @@ export const PUBLIC_PATHS = [
   '/contact',
   '/privacy-policy',
   '/terms',
+  '/terms-and-conditions',
+  '/cookie-policy',
   '/login',
   '/signup',
   '/verify-email',

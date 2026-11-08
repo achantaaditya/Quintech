@@ -72,9 +72,9 @@ export function Footer() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main Footer */}
-        <div className="py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+        <div className="py-16 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 lg:gap-10">
           {/* Company Info */}
-          <div className="lg:col-span-1">
+          <div className="sm:col-span-2 md:col-span-3 lg:col-span-1">
             <Link href="/" className="inline-flex items-center gap-2 mb-4">
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center">
                 <span className="text-white font-bold text-sm">Q</span>
@@ -113,7 +113,7 @@ export function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-sm font-semibold text-white tracking-wider uppercase mb-4">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white tracking-wider uppercase mb-4">
               Quick Links
             </h3>
             <ul className="space-y-3">
@@ -121,7 +121,7 @@ export function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-slate-400 hover:text-blue-400 transition-colors duration-200 inline-flex items-center gap-1 group"
+                    className="text-sm text-slate-600 dark:text-slate-400 hover:text-blue-500 dark:hover:text-cyan-400 transition-colors duration-200 inline-flex items-center gap-1 group"
                   >
                     {link.label}
                     <ArrowUpRight className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -133,7 +133,7 @@ export function Footer() {
 
           {/* Services */}
           <div>
-            <h3 className="text-sm font-semibold text-white tracking-wider uppercase mb-4">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white tracking-wider uppercase mb-4">
               Services
             </h3>
             <ul className="space-y-3">
@@ -141,7 +141,7 @@ export function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-slate-400 hover:text-blue-400 transition-colors duration-200 inline-flex items-center gap-1 group"
+                    className="text-sm text-slate-600 dark:text-slate-400 hover:text-blue-500 dark:hover:text-cyan-400 transition-colors duration-200 inline-flex items-center gap-1 group"
                   >
                     {link.label}
                     <ArrowUpRight className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -151,16 +151,49 @@ export function Footer() {
             </ul>
           </div>
 
+          {/* Dedicated Legal Column */}
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white tracking-wider uppercase mb-4">
+              Legal
+            </h3>
+            <ul className="space-y-3">
+              {footerLinks.legal.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-sm text-slate-600 dark:text-slate-400 hover:text-blue-500 dark:hover:text-cyan-400 transition-colors duration-200 inline-flex items-center gap-1 group"
+                  >
+                    {link.label}
+                    <ArrowUpRight className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (typeof window !== 'undefined') {
+                      window.dispatchEvent(new CustomEvent('open-cookie-preferences'));
+                    }
+                  }}
+                  className="text-sm text-slate-500 hover:text-blue-500 dark:hover:text-cyan-400 transition-colors cursor-pointer text-left"
+                >
+                  Manage Cookies
+                </button>
+              </li>
+            </ul>
+          </div>
+
           {/* Newsletter */}
           <div>
-            <h3 className="text-sm font-semibold text-white tracking-wider uppercase mb-4">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white tracking-wider uppercase mb-4">
               Stay Updated
             </h3>
-            <p className="text-sm text-slate-400 mb-4">
+            <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
               Subscribe to our newsletter for the latest updates and insights.
             </p>
             {subscribed ? (
-              <p className="text-sm text-emerald-400">✓ Thank you for subscribing!</p>
+              <p className="text-sm text-emerald-500 dark:text-emerald-400 font-medium">✓ Thank you for subscribing!</p>
             ) : (
               <form onSubmit={handleNewsletter} className="flex gap-2">
                 <input
@@ -169,7 +202,7 @@ export function Footer() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="your@email.com"
                   required
-                  className="flex-1 px-3 py-2 text-sm rounded-lg bg-slate-900 border border-slate-700 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500"
+                  className="flex-1 px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500"
                   aria-label="Email for newsletter"
                 />
                 <button
@@ -187,7 +220,7 @@ export function Footer() {
               {company.contact.email && (
                 <a
                   href={`mailto:${company.contact.email}`}
-                  className="block text-sm text-slate-400 hover:text-blue-400 transition-colors"
+                  className="block text-sm text-slate-500 dark:text-slate-400 hover:text-blue-500 dark:hover:text-cyan-400 transition-colors"
                 >
                   {company.contact.email}
                 </a>
@@ -197,16 +230,16 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-slate-800/50 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="border-t border-slate-200 dark:border-slate-800/50 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-sm text-slate-500">
-            &copy; 2024 QUINTECH TECHNOLOGIES. All rights reserved.
+            &copy; 2026 QUINTECH TECHNOLOGIES. All rights reserved.
           </p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             {footerLinks.legal.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-sm text-slate-500 hover:text-slate-300 transition-colors"
+                className="text-xs sm:text-sm text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
               >
                 {link.label}
               </Link>

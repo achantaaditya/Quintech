@@ -31,17 +31,20 @@ const signupSchema = z
         'Password must contain at least 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special character'
       ),
     confirmPassword: z.string().min(1, 'Please confirm your password'),
-    agreeTerms: z.boolean().refine((val) => val === true, {
-      message: 'You must agree to the Terms & Conditions',
-    }),
-    agreePrivacy: z.boolean().refine((val) => val === true, {
-      message: 'You must agree to the Privacy Policy',
-    }),
+    agreeConsent: z.boolean().optional(),
+    agreeLegal: z.boolean().optional(),
+    agreeMarketing: z.boolean().optional(),
+    agreeTerms: z.boolean().optional(),
+    agreePrivacy: z.boolean().optional(),
     next: z.string().optional(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Passwords do not match',
     path: ['confirmPassword'],
+  })
+  .refine((data) => data.agreeConsent === true || data.agreeLegal === true || (data.agreeTerms === true && data.agreePrivacy === true), {
+    message: 'You must agree to the Terms & Conditions and Privacy Policy to create an account',
+    path: ['agreeConsent'],
   });
 
 export async function POST(request: Request) {
@@ -114,6 +117,8 @@ export async function POST(request: Request) {
     const origin = request.headers.get('origin') || process.env.NEXT_PUBLIC_SITE_URL || 'https://quintech.vercel.app';
     const emailRedirectTo = `${origin}/auth/callback?next=${encodeURIComponent(safeNext)}`;
 
+    const consentTimestamp = new Date().toISOString();
+
     // Strict registration via Supabase Auth
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email,
@@ -123,6 +128,10 @@ export async function POST(request: Request) {
           full_name: fullName,
           phone: phone || '',
           role: 'user', // STRICT: Standard user role only
+          terms_accepted_at: consentTimestamp,
+          terms_version: '2026.1',
+          privacy_policy_version: '2026.1',
+          marketing_consent: Boolean(validation.data.agreeMarketing),
         },
         emailRedirectTo,
       },
@@ -163,6 +172,38 @@ export async function POST(request: Request) {
       userAgent,
       ipAddress: ip,
     });
+
+    // Record formal consent audit trail
+    try {
+      if (authData.user?.id) {
+        await supabase.from('audit_logs').insert({
+          actor_user_id: authData.user.id,
+          action: 'USER_CONSENT_GRANTED',
+          resource_type: 'terms_and_privacy',
+          metadata: {
+            terms_version: '2026.1',
+            privacy_version: '2026.1',
+            marketing_consent: Boolean(validation.data.agreeMarketing),
+            consent_timestamp: consentTimestamp,
+            ip_address: ip,
+            user_agent: userAgent,
+          },
+        });
+
+        await supabase.from('user_consents').insert({
+          user_id: authData.user.id,
+          email,
+          terms_version: '2026.1',
+          privacy_version: '2026.1',
+          marketing_consent: Boolean(validation.data.agreeMarketing),
+          ip_address: ip,
+          user_agent: userAgent,
+          consented_at: consentTimestamp,
+        });
+      }
+    } catch (e) {
+      console.warn('Consent audit log non-fatal warning:', e);
+    }
 
     return NextResponse.json({
       success: true,

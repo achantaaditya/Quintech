@@ -50,8 +50,8 @@ function SignupForm() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [agreeTerms, setAgreeTerms] = useState(false);
-  const [agreePrivacy, setAgreePrivacy] = useState(false);
+  const [agreeConsent, setAgreeConsent] = useState(false);
+  const [agreeMarketing, setAgreeMarketing] = useState(false);
 
   const [error, setError] = useState(
     urlError === 'auth_callback_failed'
@@ -114,8 +114,8 @@ function SignupForm() {
       return;
     }
 
-    if (!agreeTerms || !agreePrivacy) {
-      setError('You must accept both the Terms & Conditions and Privacy Policy to create an account.');
+    if (!agreeConsent) {
+      setError('You must agree to the Terms & Conditions and Privacy Policy to create an account.');
       return;
     }
 
@@ -131,8 +131,11 @@ function SignupForm() {
           phone: phone || null,
           password,
           confirmPassword,
-          agreeTerms,
-          agreePrivacy,
+          agreeConsent,
+          agreeLegal: agreeConsent,
+          agreeMarketing,
+          agreeTerms: agreeConsent,
+          agreePrivacy: agreeConsent,
           next,
         }),
       });
@@ -365,33 +368,48 @@ function SignupForm() {
               </div>
             )}
 
-            {/* Checkboxes: Terms & Privacy */}
-            <div className="space-y-2.5 pt-2">
-              <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-400">
+            {/* Checkboxes: Mandatory Terms & Privacy Consent, and Optional Marketing */}
+            <div className="space-y-3 pt-2">
+              <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-700 dark:text-slate-300">
                 <input
                   type="checkbox"
-                  checked={agreeTerms}
-                  onChange={(e) => setAgreeTerms(e.target.checked)}
+                  checked={agreeConsent}
+                  onChange={(e) => setAgreeConsent(e.target.checked)}
                   required
-                  className="mt-0.5 rounded border-slate-700 bg-slate-900 text-blue-600 focus:ring-blue-500 focus:ring-offset-slate-900"
+                  className="mt-0.5 rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-blue-600 focus:ring-blue-500"
                 />
-                <span>
-                  I agree to the{' '}
-                  <span className="text-blue-400 hover:underline">Terms &amp; Conditions</span> and enterprise usage guidelines.
+                <span className="leading-relaxed">
+                  I have read and agree to the{' '}
+                  <Link
+                    href="/terms-and-conditions"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-blue-600 dark:text-cyan-400 hover:underline"
+                  >
+                    Terms &amp; Conditions
+                  </Link>{' '}
+                  and{' '}
+                  <Link
+                    href="/privacy-policy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-blue-600 dark:text-cyan-400 hover:underline"
+                  >
+                    Privacy Policy
+                  </Link>
+                  .
                 </span>
               </label>
 
-              <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-400">
+              <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-500 dark:text-slate-400">
                 <input
                   type="checkbox"
-                  checked={agreePrivacy}
-                  onChange={(e) => setAgreePrivacy(e.target.checked)}
-                  required
-                  className="mt-0.5 rounded border-slate-700 bg-slate-900 text-blue-600 focus:ring-blue-500 focus:ring-offset-slate-900"
+                  checked={agreeMarketing}
+                  onChange={(e) => setAgreeMarketing(e.target.checked)}
+                  className="mt-0.5 rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-blue-600 focus:ring-blue-500"
                 />
-                <span>
-                  I agree to the{' '}
-                  <span className="text-cyan-400 hover:underline">Privacy Policy</span> and data protection governance.
+                <span className="leading-relaxed">
+                  Send me occasional technology insights, platform updates, and announcements (optional).
                 </span>
               </label>
             </div>
@@ -399,7 +417,7 @@ function SignupForm() {
             {/* Security Badge */}
             <div className="flex items-center justify-between text-xs pt-1 text-slate-500">
               <span className="flex items-center gap-1">
-                <ShieldCheck className="h-3.5 w-3.5 text-blue-400" />
+                <ShieldCheck className="h-3.5 w-3.5 text-blue-500" />
                 Enterprise 256-Bit Encryption
               </span>
               <span>Role: Standard User</span>
@@ -411,7 +429,7 @@ function SignupForm() {
               size="lg"
               fullWidth
               isLoading={isLoading}
-              disabled={isLoading || !allRequirementsMet || !passwordsMatch || !agreeTerms || !agreePrivacy}
+              disabled={isLoading || !allRequirementsMet || !passwordsMatch || !agreeConsent}
               className="mt-3"
             >
               <span>Create Account</span>

@@ -30,7 +30,9 @@ export const footerLinks = {
     { label: 'Cloud & DevOps', href: '/services#cloud-devops' },
   ],
   legal: [
+    { label: 'Terms & Conditions', href: '/terms-and-conditions' },
     { label: 'Privacy Policy', href: '/privacy-policy' },
-    { label: 'Terms & Conditions', href: '/terms' },
+    { label: 'Cookie Policy', href: '/cookie-policy' },
+    { label: 'Contact Us', href: '/contact' },
   ],
 };
