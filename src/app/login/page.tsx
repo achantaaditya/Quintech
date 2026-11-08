@@ -61,7 +61,7 @@ function LoginForm() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-slate-950 py-12">
+    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white transition-colors duration-200 py-12">
       <GradientBackground />
 
       <div className="relative z-10 w-full max-w-md">
@@ -71,18 +71,18 @@ function LoginForm() {
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/25">
               <span className="text-white font-bold text-lg">Q</span>
             </div>
-            <span className="text-2xl font-bold tracking-wider bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+            <span className="text-2xl font-bold tracking-wider bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
               QUINTECH
             </span>
           </Link>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Welcome Back</h1>
-          <p className="text-xs text-slate-400 mt-1 max-w-xs mx-auto">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Welcome Back</h1>
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-xs mx-auto">
             Sign in to continue to QUINTECH TECHNOLOGIES corporate portal.
           </p>
         </div>
 
         {/* Card */}
-        <Card variant="gradient" className="p-7 sm:p-8 rounded-3xl border border-slate-800/80 shadow-2xl backdrop-blur-xl">
+        <Card variant="gradient" className="p-7 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-2xl backdrop-blur-xl">
           {/* Social Sign-In Buttons */}
           <div className="mb-6">
             <SocialAuthButtons next={next} onError={(msg) => setError(msg)} />
@@ -164,12 +164,12 @@ function LoginForm() {
           </form>
 
           {/* Create Account Link */}
-          <div className="mt-6 pt-5 border-t border-slate-800/80 text-center space-y-3">
-            <p className="text-xs text-slate-400">
+          <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800/80 text-center space-y-3">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Don&apos;t have an account?{' '}
               <Link
                 href={`/signup${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`}
-                className="font-semibold text-blue-400 hover:text-blue-300 transition-colors ml-1"
+                className="font-semibold text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300 transition-colors ml-1"
               >
                 Create an account &rarr;
               </Link>
@@ -178,9 +178,9 @@ function LoginForm() {
             <div className="pt-2">
               <Link
                 href="/admin/login"
-                className="text-xs font-semibold text-slate-400 hover:text-white transition-colors inline-flex items-center gap-1.5"
+                className="text-xs font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors inline-flex items-center gap-1.5"
               >
-                <Lock className="h-3 w-3 text-cyan-400" />
+                <Lock className="h-3 w-3 text-cyan-500 dark:text-cyan-400" />
                 Administrator Login &rarr;
               </Link>
             </div>

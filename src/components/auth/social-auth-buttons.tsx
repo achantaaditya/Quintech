@@ -151,13 +151,13 @@ export function SocialAuthButtons({ next = '/', onError }: SocialAuthButtonsProp
           onClick={() => handleOAuthSignIn('google')}
           className={`w-full relative flex items-center justify-center gap-3 py-3 px-4 rounded-xl font-medium text-sm transition-all duration-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:cursor-not-allowed group ${
             isGoogleEnabled
-              ? 'text-slate-100 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-slate-600 hover:shadow-md'
-              : 'text-slate-300 bg-slate-900/60 border border-slate-800/80 hover:border-slate-700'
+              ? 'text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 dark:text-slate-100 dark:bg-slate-900/90 dark:hover:bg-slate-800 dark:border-slate-700/80 hover:shadow-md'
+              : 'text-slate-700 bg-slate-100/80 border border-slate-300 dark:text-slate-300 dark:bg-slate-900/60 dark:border-slate-800/80'
           }`}
           title={isGoogleEnabled ? 'Sign in with your Google account' : 'Setup Required: Pending Google Client ID in Supabase'}
         >
           {loadingProvider === 'google' ? (
-            <Loader2 className="h-5 w-5 animate-spin text-blue-400" />
+            <Loader2 className="h-5 w-5 animate-spin text-blue-500 dark:text-blue-400" />
           ) : (
             <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24">
               <path
@@ -178,9 +178,9 @@ export function SocialAuthButtons({ next = '/', onError }: SocialAuthButtonsProp
               />
             </svg>
           )}
-          <span className="group-hover:text-white transition-colors">Continue with Google</span>
+          <span className="group-hover:text-blue-600 dark:group-hover:text-white transition-colors">Continue with Google</span>
           {!isLoadingProviders && !isGoogleEnabled && (
-            <span className="ml-auto text-[10px] uppercase font-semibold tracking-wider text-amber-400/90 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md">
+            <span className="ml-auto text-[10px] uppercase font-semibold tracking-wider text-amber-600 dark:text-amber-400/90 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-md">
               Setup Needed
             </span>
           )}
@@ -196,13 +196,13 @@ export function SocialAuthButtons({ next = '/', onError }: SocialAuthButtonsProp
           onClick={() => handleOAuthSignIn('azure')}
           className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-medium text-xs transition-all duration-200 group ${
             isAzureEnabled
-              ? 'text-slate-200 bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 hover:border-slate-600'
-              : 'text-slate-400 bg-slate-900/50 border border-slate-800/80 hover:border-slate-700'
+              ? 'text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 dark:text-slate-200 dark:bg-slate-900/80 dark:hover:bg-slate-800 dark:border-slate-700/80'
+              : 'text-slate-600 bg-slate-100 border border-slate-200 dark:text-slate-400 dark:bg-slate-900/50 dark:border-slate-800/80'
           }`}
           title={isAzureEnabled ? 'Sign in with Microsoft' : 'Setup Required: Pending Azure Client ID in Supabase'}
         >
           {loadingProvider === 'azure' ? (
-            <Loader2 className="h-4 w-4 animate-spin text-cyan-400" />
+            <Loader2 className="h-4 w-4 animate-spin text-cyan-500 dark:text-cyan-400" />
           ) : (
             <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 21 21">
               <rect x="1" y="1" width="9" height="9" fill="#F25022" />
@@ -211,9 +211,9 @@ export function SocialAuthButtons({ next = '/', onError }: SocialAuthButtonsProp
               <rect x="11" y="11" width="9" height="9" fill="#FFB900" />
             </svg>
           )}
-          <span className="group-hover:text-white">Microsoft</span>
+          <span className="group-hover:text-slate-900 dark:group-hover:text-white">Microsoft</span>
           {!isLoadingProviders && !isAzureEnabled && (
-            <span className="text-[9px] text-amber-400/80 bg-amber-500/10 px-1.5 py-0.2 rounded">
+            <span className="text-[9px] text-amber-600 dark:text-amber-400/80 bg-amber-500/15 px-1.5 py-0.2 rounded">
               Config
             </span>
           )}
@@ -226,15 +226,15 @@ export function SocialAuthButtons({ next = '/', onError }: SocialAuthButtonsProp
           onClick={() => handleOAuthSignIn('github')}
           className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-medium text-xs transition-all duration-200 group ${
             isGithubEnabled
-              ? 'text-slate-200 bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 hover:border-slate-600'
-              : 'text-slate-400 bg-slate-900/50 border border-slate-800/80 hover:border-slate-700'
+              ? 'text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 dark:text-slate-200 dark:bg-slate-900/80 dark:hover:bg-slate-800 dark:border-slate-700/80'
+              : 'text-slate-600 bg-slate-100 border border-slate-200 dark:text-slate-400 dark:bg-slate-900/50 dark:border-slate-800/80'
           }`}
           title={isGithubEnabled ? 'Sign in with GitHub' : 'Setup Required: Pending GitHub Client ID in Supabase'}
         >
           {loadingProvider === 'github' ? (
-            <Loader2 className="h-4 w-4 animate-spin text-slate-400" />
+            <Loader2 className="h-4 w-4 animate-spin text-slate-500 dark:text-slate-400" />
           ) : (
-            <svg className="w-4 h-4 flex-shrink-0 text-white fill-current" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 flex-shrink-0 text-slate-800 dark:text-white fill-current" viewBox="0 0 24 24">
               <path
                 fillRule="evenodd"
                 clipRule="evenodd"
@@ -242,9 +242,9 @@ export function SocialAuthButtons({ next = '/', onError }: SocialAuthButtonsProp
               />
             </svg>
           )}
-          <span className="group-hover:text-white">GitHub</span>
+          <span className="group-hover:text-slate-900 dark:group-hover:text-white">GitHub</span>
           {!isLoadingProviders && !isGithubEnabled && (
-            <span className="text-[9px] text-amber-400/80 bg-amber-500/10 px-1.5 py-0.2 rounded">
+            <span className="text-[9px] text-amber-600 dark:text-amber-400/80 bg-amber-500/15 px-1.5 py-0.2 rounded">
               Config
             </span>
           )}

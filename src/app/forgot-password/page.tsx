@@ -42,34 +42,34 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-6 bg-slate-950">
+    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-6 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white transition-colors duration-200">
       <GradientBackground />
 
       <div className="relative z-10 w-full max-w-md">
         <div className="text-center mb-8">
-          <Link href="/login" className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors mb-4">
+          <Link href="/login" className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors mb-4">
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Sign In
           </Link>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Reset Password</h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Reset Password</h1>
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Enter your corporate email address to receive recovery instructions.
           </p>
         </div>
 
-        <Card variant="gradient" className="p-7 sm:p-8 rounded-3xl border border-slate-800/80 shadow-2xl">
+        <Card variant="gradient" className="p-7 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-2xl">
           {isSubmitted ? (
             <div className="text-center py-4">
               <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-4">
-                <CheckCircle2 className="h-6 w-6 text-emerald-400" />
+                <CheckCircle2 className="h-6 w-6 text-emerald-500 dark:text-emerald-400" />
               </div>
-              <h3 className="text-base font-semibold text-white mb-2">Check Your Email</h3>
-              <p className="text-xs text-slate-400 leading-relaxed mb-6">
-                If an authorized account is registered with <span className="text-blue-400 font-medium">{email}</span>, you will receive password reset instructions shortly.
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-2">Check Your Email</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
+                If an authorized account is registered with <span className="text-blue-600 dark:text-blue-400 font-medium">{email}</span>, you will receive password reset instructions shortly.
               </p>
               <Link
                 href="/login"
-                className="inline-flex items-center justify-center w-full px-4 py-2.5 text-xs font-medium text-white bg-slate-900 border border-slate-800 rounded-xl hover:bg-slate-800 transition-colors"
+                className="inline-flex items-center justify-center w-full px-4 py-2.5 text-xs font-medium text-slate-800 bg-slate-100 hover:bg-slate-200 border border-slate-200 dark:text-white dark:bg-slate-900 dark:border-slate-800 dark:hover:bg-slate-800 rounded-xl transition-colors"
               >
                 Return to Login
               </Link>

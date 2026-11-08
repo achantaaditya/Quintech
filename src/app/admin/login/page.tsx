@@ -3,7 +3,7 @@
 import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Shield, Eye, EyeOff, AlertCircle, ArrowLeft } from 'lucide-react';
+import { Shield, Eye, EyeOff, AlertCircle, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
@@ -36,7 +36,7 @@ function AdminLoginForm() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || 'Invalid administrative credentials.');
+        setError(data.error || 'Invalid administrative credentials. Please check your password or reset it below.');
         return;
       }
 
@@ -77,43 +77,50 @@ function AdminLoginForm() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-6 bg-slate-950">
+    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-6 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white transition-colors duration-200">
       <GradientBackground />
 
       <div className="relative z-10 w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <Link href="/login" className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors mb-4">
+          <Link
+            href="/login"
+            className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors mb-4"
+          >
             <ArrowLeft className="h-3.5 w-3.5" />
             Switch to Standard Login
           </Link>
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/30 border border-cyan-500/40 flex items-center justify-center mx-auto mb-3 shadow-xl shadow-cyan-500/10">
-            <Shield className="h-6 w-6 text-cyan-400" />
+            <Shield className="h-6 w-6 text-cyan-500 dark:text-cyan-400" />
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Administrator Gateway</h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Administrator Gateway
+          </h1>
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Restricted access point for QUINTECH executive officers &amp; administrators.
           </p>
         </div>
 
-        <Card variant="gradient" className="p-7 sm:p-8 rounded-3xl border border-slate-800/80 shadow-2xl">
+        <Card variant="gradient" className="p-7 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-2xl backdrop-blur-xl">
           {error && (
-            <div className="mb-5 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start gap-2.5 text-xs text-red-400">
+            <div className="mb-5 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start gap-2.5 text-xs text-red-600 dark:text-red-400">
               <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="space-y-5">
-            <Input
-              label="Administrator Email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@quintech.tech"
-              required
-              autoComplete="username"
-            />
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <Input
+                label="Administrator Email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@quintech.tech"
+                required
+                autoComplete="username"
+              />
+            </div>
 
             <div className="relative">
               <Input
@@ -128,11 +135,24 @@ function AdminLoginForm() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-9 text-slate-400 hover:text-white transition-colors"
+                className="absolute right-3.5 top-9 text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
+            </div>
+
+            <div className="flex items-center justify-between text-xs pt-1">
+              <span className="text-slate-500 flex items-center gap-1">
+                <ShieldCheck className="h-3.5 w-3.5 text-cyan-500 dark:text-cyan-400" />
+                256-bit Encrypted
+              </span>
+              <Link
+                href="/forgot-password"
+                className="text-cyan-600 hover:text-cyan-500 dark:text-cyan-400 dark:hover:text-cyan-300 transition-colors font-medium"
+              >
+                Forgot password?
+              </Link>
             </div>
 
             <Button
@@ -140,14 +160,14 @@ function AdminLoginForm() {
               size="lg"
               fullWidth
               isLoading={isLoading}
-              className="mt-2 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500"
+              className="mt-2 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white"
             >
               Verify Administrative Access
             </Button>
           </form>
 
-          <div className="mt-6 pt-5 border-t border-slate-800 text-center">
-            <p className="text-[11px] text-slate-500 leading-relaxed">
+          <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 text-center">
+            <p className="text-[11px] text-slate-500 dark:text-slate-500 leading-relaxed">
               Every login attempt and administrative session is audited and cryptographically verified.
             </p>
           </div>
@@ -159,7 +179,7 @@ function AdminLoginForm() {
 
 export default function AdminLoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-500">Verifying security parameters...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center text-slate-500">Verifying security parameters...</div>}>
       <AdminLoginForm />
     </Suspense>
   );

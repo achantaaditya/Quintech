@@ -64,7 +64,7 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-6 bg-slate-950">
+    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-6 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white transition-colors duration-200">
       <GradientBackground />
 
       <div className="relative z-10 w-full max-w-md">
@@ -72,13 +72,13 @@ export default function ResetPasswordPage() {
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-blue-500/25">
             <Lock className="h-5 w-5 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Set New Password</h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Set New Password</h1>
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Establish a strong, unique corporate password for your account.
           </p>
         </div>
 
-        <Card variant="gradient" className="p-7 sm:p-8 rounded-3xl border border-slate-800/80 shadow-2xl">
+        <Card variant="gradient" className="p-7 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-2xl">
           {isSuccess ? (
             <div className="text-center py-6">
               <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-4">

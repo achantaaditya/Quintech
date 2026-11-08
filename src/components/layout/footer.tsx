@@ -66,7 +66,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative bg-slate-950 border-t border-slate-800/50">
+    <footer className="relative bg-slate-100/80 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800/50 transition-colors duration-200">
       {/* Gradient top border */}
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-500/50 to-transparent" />
 
@@ -80,13 +80,13 @@ export function Footer() {
                 <span className="text-white font-bold text-sm">Q</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-lg font-bold tracking-wider text-white">QUINTECH</span>
+                <span className="text-lg font-bold tracking-wider text-slate-900 dark:text-white">QUINTECH</span>
                 <span className="text-[9px] tracking-[0.2em] text-slate-500 -mt-1 uppercase">
                   Technologies
                 </span>
               </div>
             </Link>
-            <p className="text-sm text-slate-400 leading-relaxed mb-6 max-w-xs">
+            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6 max-w-xs">
               {company.description.substring(0, 160)}...
             </p>
             {/* Social Links */}

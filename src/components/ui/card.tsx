@@ -15,11 +15,11 @@ export function Card({
 }: CardProps) {
   const variants = {
     default:
-      'bg-slate-900/50 border border-slate-800 dark:bg-slate-900/50 dark:border-slate-800',
+      'bg-white/90 border border-slate-200/80 text-slate-900 shadow-sm dark:bg-slate-900/50 dark:border-slate-800 dark:text-white',
     glass:
-      'bg-white/5 backdrop-blur-xl border border-white/10 dark:bg-white/5 dark:border-white/10',
+      'bg-white/80 backdrop-blur-xl border border-slate-200/80 text-slate-900 shadow-sm dark:bg-white/5 dark:border-white/10 dark:text-white',
     gradient:
-      'bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-700/50',
+      'bg-white/95 border border-slate-200/90 text-slate-900 shadow-xl dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 dark:border-slate-700/50 dark:text-white',
   };
 
   return (
@@ -68,7 +68,7 @@ export function CardFooter({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('mt-4 pt-4 border-t border-slate-800', className)} {...props}>
+    <div className={cn('mt-4 pt-4 border-t border-slate-200 dark:border-slate-800', className)} {...props}>
       {children}
     </div>
   );

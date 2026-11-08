@@ -142,7 +142,7 @@ function SignupForm() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-slate-950 py-12">
+    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white transition-colors duration-200 py-12">
       <GradientBackground />
 
       <div className="relative z-10 w-full max-w-xl">
@@ -152,18 +152,18 @@ function SignupForm() {
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/25">
               <span className="text-white font-bold text-lg">Q</span>
             </div>
-            <span className="text-2xl font-bold tracking-wider bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+            <span className="text-2xl font-bold tracking-wider bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
               QUINTECH
             </span>
           </Link>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Create Your Account</h1>
-          <p className="text-sm text-slate-400 mt-1 max-w-md mx-auto">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Create Your Account</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-md mx-auto">
             Join QUINTECH TECHNOLOGIES and explore intelligent digital innovation.
           </p>
         </div>
 
         {/* Form Card */}
-        <Card variant="gradient" className="p-7 sm:p-9 rounded-3xl border border-slate-800/80 shadow-2xl backdrop-blur-xl">
+        <Card variant="gradient" className="p-7 sm:p-9 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-2xl backdrop-blur-xl">
           {/* Social Authentication */}
           <div className="mb-6">
             <SocialAuthButtons next={next} onError={(msg) => setError(msg)} />
@@ -171,11 +171,11 @@ function SignupForm() {
 
           {/* Divider */}
           <div className="relative my-6 flex items-center">
-            <div className="flex-grow border-t border-slate-800" />
+            <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
             <span className="flex-shrink mx-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Or register with email
             </span>
-            <div className="flex-grow border-t border-slate-800" />
+            <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
           </div>
 
           {/* Error Message */}
