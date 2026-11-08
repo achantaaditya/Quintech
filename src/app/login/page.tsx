@@ -14,7 +14,18 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get('next') || '/';
+  const notice = searchParams.get('notice');
   const urlError = searchParams.get('error');
+
+  const requestedSection = next.startsWith('/services')
+    ? 'Services'
+    : next.startsWith('/solutions')
+    ? 'Solutions'
+    : next.startsWith('/products')
+    ? 'Products'
+    : next.startsWith('/projects')
+    ? 'Projects'
+    : null;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -82,6 +93,26 @@ function LoginForm() {
             Sign in to continue to QUINTECH TECHNOLOGIES corporate portal.
           </p>
         </div>
+
+        {/* Mandatory Authentication Notice Banner */}
+        {notice === 'auth_required' && (
+          <div className="mb-6 p-4 rounded-2xl bg-blue-500/10 border border-blue-500/30 flex items-start gap-3 text-xs sm:text-sm text-blue-800 dark:text-cyan-300 shadow-md backdrop-blur-md">
+            <ShieldCheck className="h-5 w-5 text-blue-600 dark:text-cyan-400 mt-0.5 flex-shrink-0" />
+            <div>
+              <p className="font-semibold text-slate-900 dark:text-white mb-0.5">
+                Authentication Required
+              </p>
+              <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-xs sm:text-sm">
+                Please sign in or create an account to access this section of Quintech Technologies.
+              </p>
+              {requestedSection && (
+                <p className="text-[11px] font-mono text-blue-600 dark:text-cyan-400 mt-1.5 font-medium">
+                  Requested Section: {requestedSection}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Card */}
         <Card variant="gradient" className="p-7 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-2xl backdrop-blur-xl">
@@ -170,7 +201,14 @@ function LoginForm() {
             <p className="text-xs text-slate-600 dark:text-slate-400">
               Don&apos;t have an account?{' '}
               <Link
-                href={`/signup${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`}
+                href={`/signup${
+                  next !== '/' || notice
+                    ? `?${new URLSearchParams({
+                        ...(next !== '/' ? { next } : {}),
+                        ...(notice ? { notice } : {}),
+                      }).toString()}`
+                    : ''
+                }`}
                 className="font-semibold text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300 transition-colors ml-1"
               >
                 Create an account &rarr;

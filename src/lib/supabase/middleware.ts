@@ -2,10 +2,31 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
 /**
- * Public routes accessible without prior authentication.
- * Every other route requires a valid, verified Supabase session.
+ * Top navigation sections that strictly require user authentication.
+ * Anyone attempting to access these routes without a valid session
+ * will be redirected to /login with a preserved `next` parameter
+ * and a `notice=auth_required` banner.
+ */
+const PROTECTED_NAV_PREFIXES = [
+  '/services',
+  '/solutions',
+  '/products',
+  '/projects',
+];
+
+/**
+ * Public routes accessible to everyone without logging in.
+ * The Homepage ('/'), company introduction, about, team, careers,
+ * contact, and public auth endpoints are open to all visitors.
  */
 const PUBLIC_PATHS = [
+  '/',
+  '/about',
+  '/team',
+  '/careers',
+  '/contact',
+  '/privacy-policy',
+  '/terms',
   '/login',
   '/signup',
   '/verify-email',
@@ -14,10 +35,14 @@ const PUBLIC_PATHS = [
   '/unauthorized',
   '/admin/login',
   '/auth/callback',
+  '/robots.txt',
+  '/sitemap.xml',
 ];
 
 const PUBLIC_API_PREFIXES = [
   '/api/auth',
+  '/api/contact',
+  '/api/newsletter',
   '/api/admin/bootstrap', // Protected by ADMIN_BOOTSTRAP_SECRET
 ];
 
@@ -26,16 +51,17 @@ export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const search = request.nextUrl.search;
 
-  const isPublicPage = PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  const isProtectedNav = PROTECTED_NAV_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
   const isPublicApi = PUBLIC_API_PREFIXES.some((prefix) => pathname.startsWith(prefix));
-  const isPublic = isPublicPage || isPublicApi;
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  // If Supabase is not configured yet:
+  // If Supabase is not configured yet
   if (!supabaseUrl || !supabaseAnonKey) {
-    if (isPublic) {
+    if (!isProtectedNav && !pathname.startsWith('/admin')) {
       return supabaseResponse;
     }
     const loginUrl = request.nextUrl.clone();
@@ -76,32 +102,35 @@ export async function updateSession(request: NextRequest) {
 
   // 1. If user is NOT authenticated:
   if (!isAuthenticated) {
-    if (isPublic) {
-      return supabaseResponse;
+    // If accessing one of the 4 protected navigation sections (Services, Solutions, Products, Projects):
+    if (isProtectedNav) {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = '/login';
+      redirectUrl.searchParams.set('next', `${pathname}${search}`);
+      redirectUrl.searchParams.set('notice', 'auth_required');
+      return NextResponse.redirect(redirectUrl);
     }
 
-    // Protect APIs with 401 Unauthorized
-    if (pathname.startsWith('/api/')) {
+    // If accessing admin area (except /admin/login):
+    if (pathname.startsWith('/admin') && pathname !== '/admin/login') {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = '/admin/login';
+      if (pathname !== '/admin') {
+        redirectUrl.searchParams.set('next', `${pathname}${search}`);
+      }
+      return NextResponse.redirect(redirectUrl);
+    }
+
+    // Protect non-public APIs with 401 Unauthorized
+    if (pathname.startsWith('/api/') && !isPublicApi) {
       return NextResponse.json(
         { error: 'Authentication required. Please log in.' },
         { status: 401 }
       );
     }
 
-    // Direct URL access: redirect to login with destination
-    const redirectUrl = request.nextUrl.clone();
-    if (pathname.startsWith('/admin')) {
-      redirectUrl.pathname = '/admin/login';
-    } else {
-      redirectUrl.pathname = '/login';
-    }
-    
-    // Store requested destination for redirect after login
-    if (pathname !== '/' && pathname !== '/login') {
-      redirectUrl.searchParams.set('next', `${pathname}${search}`);
-    }
-
-    return NextResponse.redirect(redirectUrl);
+    // All other pages (Homepage '/', About, Team, Careers, Contact, etc.) are completely public!
+    return supabaseResponse;
   }
 
   // 2. If user IS authenticated:
@@ -126,14 +155,13 @@ export async function updateSession(request: NextRequest) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = nextPath.startsWith('/') ? nextPath : '/';
     redirectUrl.searchParams.delete('next');
+    redirectUrl.searchParams.delete('notice');
     return NextResponse.redirect(redirectUrl);
   }
 
   // 3. Strict Admin Route Verification:
   if (pathname.startsWith('/admin')) {
-    // Check if user has active admin role in admin_users table
     let isAdmin = false;
-    let adminRole: string | null = null;
 
     try {
       const { data: adminRecord } = await supabase
@@ -145,7 +173,6 @@ export async function updateSession(request: NextRequest) {
 
       if (adminRecord && adminRecord.is_active) {
         isAdmin = true;
-        adminRole = adminRecord.admin_role;
       }
     } catch {
       isAdmin = false;

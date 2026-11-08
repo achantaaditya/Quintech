@@ -37,6 +37,7 @@ const signupSchema = z
     agreePrivacy: z.boolean().refine((val) => val === true, {
       message: 'You must agree to the Privacy Policy',
     }),
+    next: z.string().optional(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Passwords do not match',
@@ -56,7 +57,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: firstError }, { status: 400 });
     }
 
-    const { fullName, email, phone, password } = validation.data;
+    const { fullName, email, phone, password, next } = validation.data;
+    const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
 
     // Rate Limiting: 5 registration attempts per 15 minutes per IP
     const rateLimitKey = `signup:${ip}`;
@@ -110,7 +112,7 @@ export async function POST(request: Request) {
     });
 
     const origin = request.headers.get('origin') || process.env.NEXT_PUBLIC_SITE_URL || 'https://quintech.vercel.app';
-    const emailRedirectTo = `${origin}/auth/callback?next=/`;
+    const emailRedirectTo = `${origin}/auth/callback?next=${encodeURIComponent(safeNext)}`;
 
     // Strict registration via Supabase Auth
     const { data: authData, error: authError } = await supabase.auth.signUp({
@@ -166,7 +168,11 @@ export async function POST(request: Request) {
       success: true,
       requiresVerification: !hasActiveSession,
       email,
-      redirectUrl: hasActiveSession ? '/' : `/verify-email?email=${encodeURIComponent(email)}`,
+      redirectUrl: hasActiveSession
+        ? safeNext
+        : `/verify-email?email=${encodeURIComponent(email)}${
+            safeNext !== '/' ? `&next=${encodeURIComponent(safeNext)}` : ''
+          }`,
     });
   } catch (error) {
     console.error('Registration API error:', error);
