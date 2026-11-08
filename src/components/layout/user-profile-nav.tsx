@@ -25,6 +25,7 @@ export interface UserProfileData {
   roleDisplay: string;
   isAdmin: boolean;
   authProvider?: string;
+  hasPassword?: boolean;
   accountStatus?: string;
   emailVerified?: boolean;
   createdAt?: string;

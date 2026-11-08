@@ -2,11 +2,13 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { logAuditEvent } from '@/lib/security';
 
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]).{8,}$/;
 
 const changePasswordSchema = z
   .object({
+    currentPassword: z.string().optional(),
     newPassword: z
       .string()
       .min(8, 'Password must be at least 8 characters long')
@@ -67,8 +69,37 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: errorMsg }, { status: 400 });
     }
 
-    const { newPassword } = validation.data;
+    const { currentPassword, newPassword } = validation.data;
 
+    // Detect if this user is strictly OAuth-only (Google, GitHub, etc.) or has an email/password identity
+    const hasEmailProvider =
+      user.app_metadata?.provider === 'email' ||
+      (user.identities && user.identities.some((id) => id.provider === 'email'));
+
+    // If user has an existing email password, validating the current password is STRICTLY required
+    if (hasEmailProvider) {
+      if (!currentPassword) {
+        return NextResponse.json(
+          { error: 'Current password is required to update your password.' },
+          { status: 400 }
+        );
+      }
+
+      // Verify the current password against Supabase Auth
+      const { error: verifyError } = await supabase.auth.signInWithPassword({
+        email: user.email!,
+        password: currentPassword,
+      });
+
+      if (verifyError) {
+        return NextResponse.json(
+          { error: 'Your current password is incorrect. Please try again.' },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Now update to the new password securely
     const { error: updateError } = await supabase.auth.updateUser({
       password: newPassword,
     });
@@ -80,9 +111,20 @@ export async function POST(request: Request) {
       );
     }
 
+    // Record password change event in audit logs
+    await logAuditEvent({
+      actorUserId: user.id,
+      action: 'USER_PASSWORD_CHANGED',
+      resourceType: 'user_security',
+      resourceId: user.id,
+      metadata: {
+        method: hasEmailProvider ? 'verified_old_password' : 'initial_oauth_password_setup',
+      },
+    });
+
     return NextResponse.json({
       success: true,
-      message: 'Password changed successfully.',
+      message: 'Your password has been updated successfully.',
     });
   } catch (error) {
     console.error('Change password error:', error);

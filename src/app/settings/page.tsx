@@ -34,8 +34,10 @@ export default function SettingsPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   // Password Change Form State
+  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [passwordStatus, setPasswordStatus] = useState<{
@@ -87,6 +89,15 @@ export default function SettingsPage() {
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (profile?.hasPassword !== false && !currentPassword) {
+      setPasswordStatus({
+        type: 'error',
+        text: 'Please enter your current password.',
+      });
+      return;
+    }
+
     if (!allRequirementsMet) {
       setPasswordStatus({
         type: 'error',
@@ -107,7 +118,11 @@ export default function SettingsPage() {
       const res = await fetch('/api/auth/change-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ newPassword, confirmPassword }),
+        body: JSON.stringify({
+          currentPassword: profile?.hasPassword !== false ? currentPassword : undefined,
+          newPassword,
+          confirmPassword,
+        }),
       });
 
       const data = await res.json();
@@ -115,15 +130,19 @@ export default function SettingsPage() {
       if (!res.ok) {
         setPasswordStatus({
           type: 'error',
-          text: data.error || 'Failed to change password.',
+          text: data.error || 'Your current password is incorrect. Please try again.',
         });
       } else {
         setPasswordStatus({
           type: 'success',
-          text: 'Password updated successfully. You can now use your new password.',
+          text: data.message || 'Your password has been updated successfully.',
         });
+        setCurrentPassword('');
         setNewPassword('');
         setConfirmPassword('');
+        if (profile) {
+          setProfile({ ...profile, hasPassword: true });
+        }
       }
     } catch {
       setPasswordStatus({
@@ -259,6 +278,35 @@ export default function SettingsPage() {
             )}
 
             <form onSubmit={handlePasswordChange} className="space-y-4">
+              {profile.hasPassword !== false ? (
+                <div className="relative">
+                  <Input
+                    label="Current / Old Password *"
+                    type={showCurrentPassword ? 'text' : 'password'}
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="Enter your current password"
+                    required
+                    autoComplete="current-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                    className="absolute right-3.5 top-9 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors"
+                    aria-label={showCurrentPassword ? 'Hide current password' : 'Show current password'}
+                  >
+                    {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              ) : (
+                <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/25 flex items-start gap-2.5 text-xs text-blue-700 dark:text-cyan-300">
+                  <Sparkles className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                  <span>
+                    You are signed in with your social account ({profile.authProvider || 'OAuth'}). You can set a password below to enable email &amp; password sign-in.
+                  </span>
+                </div>
+              )}
+
               <div className="relative">
                 <Input
                   label="New Password *"
@@ -267,6 +315,7 @@ export default function SettingsPage() {
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Enter a new strong password"
                   required
+                  autoComplete="new-password"
                 />
                 <button
                   type="button"

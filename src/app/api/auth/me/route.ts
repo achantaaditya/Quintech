@@ -100,6 +100,10 @@ export async function GET(request: Request) {
       (user.identities && user.identities[0]?.provider) ||
       'email';
 
+    const hasPassword =
+      user.app_metadata?.provider === 'email' ||
+      (user.identities && user.identities.some((id) => id.provider === 'email'));
+
     return NextResponse.json({
       authenticated: true,
       user: {
@@ -112,6 +116,7 @@ export async function GET(request: Request) {
         roleDisplay,
         isAdmin,
         authProvider,
+        hasPassword: Boolean(hasPassword),
         accountStatus: profile?.account_status || 'active',
         emailVerified: !!user.email_confirmed_at || profile?.email_verified || false,
         createdAt: user.created_at || profile?.created_at || new Date().toISOString(),
