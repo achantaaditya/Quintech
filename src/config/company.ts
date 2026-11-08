@@ -133,6 +133,51 @@ export const leadership = [
   },
 ];
 
+export interface TeamMemberProfile {
+  name: string;
+  designation: string;
+  department: string;
+  bio: string;
+  responsibilities: string[];
+  skills: string[];
+  linkedin?: string;
+  photo: string | null;
+}
+
+export const teamMembers: TeamMemberProfile[] = [
+  {
+    name: 'Gundlapalli Meghana',
+    designation: 'Full Stack Developer Associate',
+    department: 'Technology & Product Development',
+    bio: 'Gundlapalli Meghana is a Full Stack Developer Associate at QUINTECH Technologies. She contributes to designing, developing, and maintaining modern web applications by working across frontend and backend technologies. She is part of the technology team, collaborating with developers to build scalable, efficient, and user-friendly digital solutions. She is passionate about software development, continuous learning, and transforming innovative ideas into practical technology solutions.',
+    responsibilities: [
+      'Frontend Development: Develop responsive, modern, and user-friendly web interfaces.',
+      'Backend Development: Assist in building server-side applications, APIs, and business logic.',
+      'Database Management: Work with databases, data integration, and backend connectivity.',
+      'API Integration: Integrate REST APIs and connect frontend applications with backend services.',
+      'Application Development: Contribute to building, testing, and maintaining company products and projects.',
+      'Debugging & Optimization: Identify bugs, troubleshoot issues, and improve application performance.',
+      'Team Collaboration: Collaborate with developers, UI/UX designers, and project leads.',
+      'Continuous Learning: Explore modern frameworks, tools, and emerging technologies.',
+    ],
+    skills: [
+      'Frontend Development',
+      'Backend Development',
+      'React & Next.js',
+      'TypeScript',
+      'Node.js & REST APIs',
+      'Database Management',
+      'Supabase & PostgreSQL',
+      'Responsive UI/UX Design',
+      'Git & GitHub',
+      'Debugging & Performance Optimization',
+      'Continuous Learning',
+    ],
+    linkedin: '',
+    photo: '/images/team/gundlapalli-meghana.jpg',
+  },
+];
+
 export const departments = [
   'Executive Leadership',
   'Artificial Intelligence & Machine Learning',

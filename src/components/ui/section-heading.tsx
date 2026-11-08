@@ -29,12 +29,12 @@ export function SectionHeading({
         </p>
       )}
       <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight">
-        <span className="bg-gradient-to-r from-white via-white to-slate-400 bg-clip-text text-transparent">
+        <span className="bg-gradient-to-r from-slate-950 via-slate-800 to-slate-600 dark:from-white dark:via-white dark:to-slate-400 bg-clip-text text-transparent">
           {title}
         </span>
       </h2>
       {description && (
-        <p className="mt-4 text-lg text-slate-400 leading-relaxed">
+        <p className="mt-4 text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
           {description}
         </p>
       )}

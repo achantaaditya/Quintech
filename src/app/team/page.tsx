@@ -5,12 +5,12 @@ import { SectionHeading } from '@/components/ui/section-heading';
 import { Card } from '@/components/ui/card';
 import { GradientBackground } from '@/components/ui/gradient-background';
 import { CTASection } from '@/components/sections/cta-section';
-import { leadership, departments } from '@/config/company';
-import { Users, CheckCircle2 } from 'lucide-react';
+import { leadership, teamMembers, departments } from '@/config/company';
+import { Users, CheckCircle2, Sparkles, Briefcase } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Our Team & Leadership',
-  description: 'Meet the executive leadership team and organizational structure of QUINTECH TECHNOLOGIES.',
+  title: 'Our Team & Leadership | QUINTECH TECHNOLOGIES',
+  description: 'Meet the executive leadership team and engineering talent driving innovation at QUINTECH TECHNOLOGIES.',
 };
 
 function LinkedinIcon({ className }: { className?: string }) {
@@ -29,20 +29,21 @@ export default function TeamPage() {
         <GradientBackground />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold text-blue-400 tracking-widest uppercase mb-4">
-              Our Leadership
-            </p>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 mb-4 tracking-wider uppercase">
+              <Sparkles className="w-3.5 h-3.5" />
+              People &amp; Culture
+            </div>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-              <span className="bg-gradient-to-r from-white via-white to-slate-400 bg-clip-text text-transparent">
-                The Visionaries Behind
+              <span className="bg-gradient-to-r from-slate-950 via-slate-800 to-slate-600 dark:from-white dark:via-white dark:to-slate-400 bg-clip-text text-transparent">
+                The Innovators Behind
               </span>
               <br />
-              <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-blue-400 dark:to-cyan-400 bg-clip-text text-transparent">
                 QUINTECH TECHNOLOGIES.
               </span>
             </h1>
-            <p className="text-lg text-slate-400 leading-relaxed">
-              Our executive leadership guides company vision, drives technological innovation, and scales intelligent solutions with precision and integrity.
+            <p className="text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
+              Meet our executive leadership and talented engineering team driving transformative enterprise AI, full-stack software development, and scalable cloud solutions.
             </p>
           </div>
         </div>
@@ -64,12 +65,12 @@ export default function TeamPage() {
               <ScrollReveal key={leader.name} delay={index * 0.1}>
                 <Card
                   variant="gradient"
-                  className="p-6 sm:p-8 md:p-10 rounded-3xl border border-slate-800/80 bg-gradient-to-br from-slate-900/90 via-slate-950 to-slate-900/60 shadow-xl shadow-black/20"
+                  className="p-6 sm:p-8 md:p-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 bg-white/95 dark:bg-gradient-to-br dark:from-slate-900/90 dark:via-slate-950 dark:to-slate-900/60 shadow-xl shadow-slate-200/50 dark:shadow-black/20"
                 >
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
                     {/* Portrait Photo */}
                     <div className="lg:col-span-4 flex flex-col items-center lg:items-start">
-                      <div className="relative w-full max-w-[300px] aspect-[4/5] rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 shadow-lg shadow-black/40">
+                      <div className="relative w-full max-w-[300px] aspect-[4/5] rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg shadow-black/10 dark:shadow-black/40">
                         {leader.photo ? (
                           <>
                             <Image
@@ -80,19 +81,19 @@ export default function TeamPage() {
                               sizes="(max-width: 1024px) 300px, 320px"
                               priority={index < 2}
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent pointer-events-none" />
                           </>
                         ) : (
-                          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950/40">
+                          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-900 dark:via-slate-950 dark:to-blue-950/40">
                             <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border-2 border-blue-500/30 flex items-center justify-center mb-4">
-                              <span className="text-3xl font-bold tracking-wider text-blue-400">
+                              <span className="text-3xl font-bold tracking-wider text-blue-600 dark:text-blue-400">
                                 {leader.name
                                   .split(' ')
                                   .map((n) => n[0])
                                   .join('')}
                               </span>
                             </div>
-                            <span className="text-xs uppercase tracking-widest text-slate-400 font-medium">
+                            <span className="text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400 font-medium">
                               Executive Leadership
                             </span>
                           </div>
@@ -104,7 +105,7 @@ export default function TeamPage() {
                           href={leader.linkedin}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-4 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-blue-400 transition-colors"
+                          className="mt-4 inline-flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                         >
                           <LinkedinIcon className="h-4 w-4" />
                           LinkedIn Profile
@@ -116,30 +117,30 @@ export default function TeamPage() {
                     <div className="lg:col-span-8 flex flex-col justify-between">
                       <div>
                         <div className="mb-4">
-                          <h3 className="text-2xl sm:text-3xl font-bold text-white">
+                          <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
                             {leader.name}
                           </h3>
-                          <p className="text-base sm:text-lg font-medium text-blue-400 mt-1">
+                          <p className="text-base sm:text-lg font-semibold text-blue-600 dark:text-blue-400 mt-1">
                             {leader.designation}
                           </p>
                         </div>
 
-                        <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+                        <p className="text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
                           {leader.bio}
                         </p>
 
                         {/* Responsibilities */}
                         <div className="mb-6">
-                          <h4 className="text-xs uppercase tracking-wider text-blue-400 font-semibold mb-3">
+                          <h4 className="text-xs uppercase tracking-wider text-blue-600 dark:text-blue-400 font-semibold mb-3">
                             Key Responsibilities
                           </h4>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             {leader.responsibilities.map((resp) => (
                               <div
                                 key={resp}
-                                className="flex items-start gap-2.5 text-sm text-slate-300 bg-slate-900/60 border border-slate-800/60 rounded-xl p-2.5"
+                                className="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/60 rounded-xl p-2.5"
                               >
-                                <CheckCircle2 className="h-4 w-4 text-cyan-400 mt-0.5 flex-shrink-0" />
+                                <CheckCircle2 className="h-4 w-4 text-cyan-600 dark:text-cyan-400 mt-0.5 flex-shrink-0" />
                                 <span className="leading-snug">{resp}</span>
                               </div>
                             ))}
@@ -148,14 +149,170 @@ export default function TeamPage() {
 
                         {/* Skills */}
                         <div>
-                          <h4 className="text-xs uppercase tracking-wider text-slate-500 font-semibold mb-2.5">
+                          <h4 className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-2.5">
                             Expertise &amp; Capabilities
                           </h4>
                           <div className="flex flex-wrap gap-2">
                             {leader.skills.map((skill) => (
                               <span
                                 key={skill}
-                                className="px-3 py-1 text-xs font-medium text-slate-300 bg-slate-800/60 rounded-lg border border-slate-700/60"
+                                className="px-3 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/60 rounded-lg border border-slate-200 dark:border-slate-700/60"
+                              >
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              </ScrollReveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Engineering & Product Development Team Section */}
+      <section className="py-20 border-t border-slate-200/60 dark:border-slate-800/40 bg-slate-50/50 dark:bg-slate-950/30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ScrollReveal>
+            <SectionHeading
+              eyebrow="Technology & Product Development"
+              title="Our Engineering & Development Team"
+              description="The engineers and technologists building scalable, intelligent, and user-centric digital solutions across full-stack ecosystems."
+            />
+          </ScrollReveal>
+
+          <div className="space-y-12">
+            {teamMembers.map((member, index) => (
+              <ScrollReveal key={member.name} delay={index * 0.1}>
+                <Card
+                  variant="gradient"
+                  className="p-6 sm:p-8 md:p-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 bg-white/95 dark:bg-gradient-to-br dark:from-slate-900/90 dark:via-slate-950 dark:to-slate-900/60 shadow-xl shadow-slate-200/50 dark:shadow-black/20"
+                >
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+                    {/* Portrait Photo */}
+                    <div className="lg:col-span-4 flex flex-col items-center lg:items-start">
+                      <div className="relative w-full max-w-[300px] aspect-[4/5] rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg shadow-black/10 dark:shadow-black/40">
+                        {member.photo ? (
+                          <>
+                            <Image
+                              src={member.photo}
+                              alt={`${member.name} - ${member.designation}`}
+                              fill
+                              className="object-cover object-top transition-transform duration-500 hover:scale-105"
+                              sizes="(max-width: 1024px) 300px, 320px"
+                              priority
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent pointer-events-none" />
+                          </>
+                        ) : (
+                          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-900 dark:via-slate-950 dark:to-blue-950/40">
+                            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border-2 border-blue-500/30 flex items-center justify-center mb-4">
+                              <span className="text-3xl font-bold tracking-wider text-blue-600 dark:text-blue-400">
+                                {member.name
+                                  .split(' ')
+                                  .map((n) => n[0])
+                                  .join('')}
+                              </span>
+                            </div>
+                            <span className="text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400 font-medium">
+                              {member.department}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {member.linkedin && member.linkedin.trim() !== '' && (
+                        <a
+                          href={member.linkedin}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-4 inline-flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                        >
+                          <LinkedinIcon className="h-4 w-4" />
+                          LinkedIn Profile
+                        </a>
+                      )}
+                    </div>
+
+                    {/* Details */}
+                    <div className="lg:col-span-8 flex flex-col justify-between">
+                      <div>
+                        {/* Department Badge & Name */}
+                        <div className="mb-4">
+                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 mb-2.5">
+                            <Briefcase className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+                            {member.department}
+                          </div>
+                          <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+                            {member.name}
+                          </h3>
+                          <p className="text-base sm:text-lg font-semibold text-blue-600 dark:text-blue-400 mt-1">
+                            {member.designation}
+                          </p>
+                        </div>
+
+                        {/* Professional Introduction */}
+                        <div className="mb-6">
+                          <h4 className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-2">
+                            Professional Introduction
+                          </h4>
+                          <p className="text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+                            {member.bio}
+                          </p>
+                        </div>
+
+                        {/* Key Responsibilities */}
+                        <div className="mb-6">
+                          <h4 className="text-xs uppercase tracking-wider text-blue-600 dark:text-blue-400 font-semibold mb-3 flex items-center gap-2">
+                            <span>Key Responsibilities</span>
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-bold">
+                              {member.responsibilities.length} Core Areas
+                            </span>
+                          </h4>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            {member.responsibilities.map((resp) => {
+                              const [title, desc] = resp.includes(':')
+                                ? resp.split(/:(.+)/)
+                                : [resp, ''];
+                              return (
+                                <div
+                                  key={resp}
+                                  className="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/60 rounded-xl p-3 hover:border-blue-500/30 transition-colors"
+                                >
+                                  <CheckCircle2 className="h-4 w-4 text-cyan-600 dark:text-cyan-400 mt-0.5 flex-shrink-0" />
+                                  <div className="leading-snug">
+                                    {desc ? (
+                                      <>
+                                        <span className="font-semibold text-slate-900 dark:text-slate-200">
+                                          {title}:
+                                        </span>{' '}
+                                        <span className="text-slate-600 dark:text-slate-400">
+                                          {desc.trim()}
+                                        </span>
+                                      </>
+                                    ) : (
+                                      <span>{resp}</span>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        {/* Technical & Professional Skills */}
+                        <div>
+                          <h4 className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-2.5">
+                            Technical &amp; Professional Skills
+                          </h4>
+                          <div className="flex flex-wrap gap-2">
+                            {member.skills.map((skill) => (
+                              <span
+                                key={skill}
+                                className="px-3 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/60 rounded-lg border border-slate-200 dark:border-slate-700/60 hover:border-blue-500/30 transition-colors"
                               >
                                 {skill}
                               </span>
@@ -173,7 +330,7 @@ export default function TeamPage() {
       </section>
 
       {/* Departments */}
-      <section className="py-24 bg-slate-900/30 border-t border-slate-800/40">
+      <section className="py-24 bg-slate-100/50 dark:bg-slate-900/30 border-t border-slate-200/60 dark:border-slate-800/40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <SectionHeading
@@ -188,9 +345,9 @@ export default function TeamPage() {
               <ScrollReveal key={dept} delay={index * 0.05}>
                 <Card variant="glass" hover className="text-center p-6 rounded-2xl">
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border border-blue-500/20 flex items-center justify-center mx-auto mb-3">
-                    <Users className="h-5 w-5 text-blue-400" />
+                    <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                   </div>
-                  <h3 className="text-sm font-semibold text-white">{dept}</h3>
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{dept}</h3>
                 </Card>
               </ScrollReveal>
             ))}
