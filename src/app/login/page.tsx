@@ -28,6 +28,8 @@ function LoginForm() {
       ? 'Sign-in was cancelled on the provider authorization screen.'
       : urlError === 'auth_config_missing'
       ? 'Authentication service is being configured. Please contact the administrator.'
+      : urlError && urlError.includes('Unable to exchange external code')
+      ? 'Google Sign-In Token Exchange Failed: The Google Client Secret in Supabase does not match this Web Client ID. Please update the Client Secret in Supabase (Authentication -> Providers -> Google).'
       : urlError || ''
   );
   const [isLoading, setIsLoading] = useState(false);

@@ -13,6 +13,30 @@ export async function GET(request: NextRequest) {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1';
   const userAgent = request.headers.get('user-agent') || 'Unknown';
 
+  // 1. Upfront Provider Error Handling
+  const errorParam = requestUrl.searchParams.get('error');
+  const errorDescription = requestUrl.searchParams.get('error_description');
+
+  if (errorParam || errorDescription) {
+    const rawError = errorDescription || errorParam || 'Authentication failed';
+    let userFacingMessage = rawError;
+
+    if (rawError.includes('Unable to exchange external code')) {
+      userFacingMessage =
+        'Google OAuth Token Exchange Failed: The Google Client Secret configured in Supabase does not match the Web Client ID (847394836212-...). Please update the Client Secret in Supabase Dashboard (Authentication -> Providers -> Google).';
+    }
+
+    console.error('OAuth Provider Callback Error:', {
+      error: errorParam,
+      description: errorDescription,
+      ip,
+    });
+
+    return NextResponse.redirect(
+      new URL(`/login?error=${encodeURIComponent(userFacingMessage)}`, request.url)
+    );
+  }
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -20,7 +44,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL('/login?error=auth_config_missing', request.url));
   }
 
+  const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/';
+  const redirectResponse = NextResponse.redirect(new URL(safeNext, request.url));
   const cookieStore = await cookies();
+
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
       getAll() {
@@ -28,7 +55,8 @@ export async function GET(request: NextRequest) {
       },
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value, options }) => {
-          cookieStore.set(name, value, {
+          cookieStore.set(name, value, options);
+          redirectResponse.cookies.set(name, value, {
             ...options,
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
@@ -39,9 +67,10 @@ export async function GET(request: NextRequest) {
     },
   });
 
-  // 1. PKCE Code Exchange (Social OAuth & Modern Email Confirmation)
+  // 2. PKCE Code Exchange (Social OAuth & Modern Email Confirmation)
   if (code) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+
     if (!error && data?.user) {
       const user = data.user;
       const fullName = user.user_metadata?.full_name || user.user_metadata?.name || '';
@@ -77,14 +106,16 @@ export async function GET(request: NextRequest) {
         console.warn('OAuth callback profile sync error:', e);
       }
 
-      const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/';
-      return NextResponse.redirect(new URL(safeNext, request.url));
+      return redirectResponse;
     }
+
+    console.error('exchangeCodeForSession error:', error);
   }
 
-  // 2. Token Hash OTP Verification (Classic Email Confirmation & Password Reset)
+  // 3. Token Hash OTP Verification (Classic Email Confirmation & Password Reset)
   if (token_hash && type) {
     const { data, error } = await supabase.auth.verifyOtp({ token_hash, type });
+
     if (!error && data?.user) {
       const user = data.user;
 
@@ -107,20 +138,16 @@ export async function GET(request: NextRequest) {
       }
 
       if (type === 'recovery') {
-        return NextResponse.redirect(new URL('/reset-password', request.url));
+        const recoveryResponse = NextResponse.redirect(new URL('/reset-password', request.url));
+        // Copy cookies to recovery response
+        redirectResponse.cookies.getAll().forEach((c) => {
+          recoveryResponse.cookies.set(c.name, c.value, c);
+        });
+        return recoveryResponse;
       }
 
-      const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/';
-      return NextResponse.redirect(new URL(safeNext, request.url));
+      return redirectResponse;
     }
-  }
-
-  // If callback has an error from the provider:
-  const errorDescription = requestUrl.searchParams.get('error_description') || requestUrl.searchParams.get('error');
-  if (errorDescription) {
-    return NextResponse.redirect(
-      new URL(`/login?error=${encodeURIComponent(errorDescription)}`, request.url)
-    );
   }
 
   // Fallback: If exchange fails or parameters missing
