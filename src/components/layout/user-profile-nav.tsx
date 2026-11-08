@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ChevronDown,
@@ -116,6 +115,7 @@ export function UserProfileNav({ user, className = '' }: UserProfileNavProps) {
         {/* User Avatar */}
         <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-400 p-[1px] shadow-sm">
           {user.avatarUrl && !imageError ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
             <img
               src={user.avatarUrl}
               alt={user.fullName}
@@ -167,6 +167,7 @@ export function UserProfileNav({ user, className = '' }: UserProfileNavProps) {
               <div className="flex items-center gap-3">
                 <div className="relative w-11 h-11 rounded-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-blue-500 to-cyan-400 p-[1.5px] shadow-md">
                   {user.avatarUrl && !imageError ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
                     <img
                       src={user.avatarUrl}
                       alt={user.fullName}

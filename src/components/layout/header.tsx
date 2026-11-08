@@ -17,8 +17,6 @@ import {
   LayoutDashboard,
   Settings,
   ShieldCheck,
-  HelpCircle,
-  Sparkles,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { mainNavItems } from '@/config/navigation';
@@ -39,7 +37,10 @@ export function Header() {
     pathname.startsWith('/reset-password') ||
     pathname.startsWith('/unauthorized');
 
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    const timer = setTimeout(() => setMounted(true), 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
@@ -48,7 +49,8 @@ export function Header() {
   }, []);
 
   useEffect(() => {
-    setIsMobileMenuOpen(false);
+    const timer = setTimeout(() => setIsMobileMenuOpen(false), 0);
+    return () => clearTimeout(timer);
   }, [pathname]);
 
   // Fetch verified user profile from /api/auth/me and keep synchronized with Supabase Auth
@@ -291,6 +293,7 @@ export function Header() {
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white font-bold text-sm overflow-hidden flex-shrink-0">
                           {userProfile.avatarUrl ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
                             <img
                               src={userProfile.avatarUrl}
                               alt={userProfile.fullName}

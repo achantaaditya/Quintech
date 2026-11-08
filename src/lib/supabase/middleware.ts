@@ -27,7 +27,7 @@ const PROTECTED_NAV_PREFIXES = [
  * The Homepage ('/'), Services ('/services'), company introduction, about, team, careers,
  * contact, and public auth endpoints are open to all visitors.
  */
-const PUBLIC_PATHS = [
+export const PUBLIC_PATHS = [
   '/',
   '/services',
   '/about',

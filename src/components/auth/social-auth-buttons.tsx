@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { Loader2, AlertCircle, Info, ExternalLink } from 'lucide-react';
+import { Loader2, AlertCircle, Info } from 'lucide-react';
 
 interface SocialAuthButtonsProps {
   next?: string;
