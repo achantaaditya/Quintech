@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   const url = new URL(request.url);
-  const redirectTarget = url.searchParams.get('next') || '/login';
+  const redirectTarget = url.searchParams.get('next') || '/';
 
   const response = NextResponse.redirect(new URL(redirectTarget, request.url), {
     status: 303, // See Other

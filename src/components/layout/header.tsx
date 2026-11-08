@@ -5,15 +5,29 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Sun, Moon, ArrowRight, LogOut, Shield } from 'lucide-react';
+import {
+  Menu,
+  X,
+  Sun,
+  Moon,
+  ArrowRight,
+  LogOut,
+  Shield,
+  User,
+  LayoutDashboard,
+  Settings,
+  ShieldCheck,
+  HelpCircle,
+  Sparkles,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { mainNavItems } from '@/config/navigation';
+import { UserProfileNav, type UserProfileData } from './user-profile-nav';
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [userEmail, setUserEmail] = useState<string | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [userProfile, setUserProfile] = useState<UserProfileData | null>(null);
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -37,38 +51,53 @@ export function Header() {
     setIsMobileMenuOpen(false);
   }, [pathname]);
 
-  // Check current session state on client
+  // Fetch verified user profile from /api/auth/me and keep synchronized with Supabase Auth
   useEffect(() => {
-    async function checkAuth() {
+    let isSubscribed = true;
+
+    async function loadUserProfile() {
       try {
-        const { createClient } = await import('@/lib/supabase/client');
-        const supabase = createClient();
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-
-        if (user) {
-          setUserEmail(user.email || null);
-          const { data: adminRecord } = await supabase
-            .from('admin_users')
-            .select('id')
-            .eq('user_id', user.id)
-            .eq('is_active', true)
-            .maybeSingle();
-
-          setIsAdmin(!!adminRecord);
-        } else {
-          setUserEmail(null);
-          setIsAdmin(false);
+        const res = await fetch('/api/auth/me');
+        if (res.ok) {
+          const data = await res.json();
+          if (isSubscribed) {
+            if (data.authenticated && data.user) {
+              setUserProfile(data.user);
+            } else {
+              setUserProfile(null);
+            }
+          }
         }
       } catch {
-        // Fallback if Supabase is unconfigured
+        if (isSubscribed) setUserProfile(null);
       }
     }
 
     if (!isAuthPage) {
-      checkAuth();
+      loadUserProfile();
+
+      // Listen for client-side auth state changes (login, logout, token refresh)
+      import('@/lib/supabase/client').then(({ createClient }) => {
+        try {
+          const supabase = createClient();
+          const {
+            data: { subscription },
+          } = supabase.auth.onAuthStateChange(() => {
+            loadUserProfile();
+          });
+
+          return () => {
+            subscription.unsubscribe();
+          };
+        } catch {
+          // Fallback if client cannot initialize
+        }
+      });
     }
+
+    return () => {
+      isSubscribed = false;
+    };
   }, [pathname, isAuthPage]);
 
   // Lock body scroll when mobile menu is open
@@ -78,6 +107,17 @@ export function Header() {
       document.body.style.overflow = '';
     };
   }, [isMobileMenuOpen]);
+
+  const initials = userProfile?.fullName
+    ? userProfile.fullName
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2)
+    : userProfile?.email
+    ? userProfile.email[0].toUpperCase()
+    : 'U';
 
   return (
     <header
@@ -125,7 +165,7 @@ export function Header() {
                 </Link>
               ))}
 
-              {isAdmin && (
+              {userProfile?.isAdmin && (
                 <Link
                   href="/admin"
                   className={cn(
@@ -143,7 +183,7 @@ export function Header() {
           )}
 
           {/* Right Side Actions */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             {/* Theme Toggle */}
             {mounted && (
               <button
@@ -160,29 +200,30 @@ export function Header() {
                 {/* CTA Button - Desktop */}
                 <Link
                   href="/contact"
-                  className="hidden lg:inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-gradient-to-r from-blue-600 to-blue-500 rounded-xl hover:from-blue-500 hover:to-blue-400 transition-all duration-200 shadow-md shadow-blue-500/20"
+                  className="hidden xl:inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-gradient-to-r from-blue-600 to-blue-500 rounded-xl hover:from-blue-500 hover:to-blue-400 transition-all duration-200 shadow-md shadow-blue-500/20"
                 >
                   Get in Touch
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
 
-                {/* Sign In / Sign Out Button */}
-                {userEmail ? (
-                  <a
-                    href="/api/auth/signout"
-                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-colors border border-slate-300 dark:border-slate-800"
-                    title={`Sign out of ${userEmail}`}
-                  >
-                    <LogOut className="h-3.5 w-3.5" />
-                    Sign Out
-                  </a>
+                {/* Logged-In: Rounded Profile Component | Logged-Out: Sign In & Create Account */}
+                {userProfile ? (
+                  <UserProfileNav user={userProfile} />
                 ) : (
-                  <Link
-                    href="/login"
-                    className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-cyan-400 bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900 dark:hover:bg-slate-800 rounded-xl transition-colors border border-slate-300 dark:border-slate-800 shadow-sm"
-                  >
-                    Sign In
-                  </Link>
+                  <div className="hidden sm:flex items-center gap-2">
+                    <Link
+                      href="/login"
+                      className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-cyan-400 bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900 dark:hover:bg-slate-800 rounded-xl transition-colors border border-slate-300 dark:border-slate-800 shadow-sm"
+                    >
+                      Sign In
+                    </Link>
+                    <Link
+                      href="/signup"
+                      className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold text-white bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 rounded-xl transition-all shadow-sm"
+                    >
+                      Create Account
+                    </Link>
+                  </div>
                 )}
 
                 {/* Mobile Menu Button */}
@@ -207,7 +248,7 @@ export function Header() {
         </div>
       </nav>
 
-      {/* Mobile Menu */}
+      {/* Mobile Drawer Menu */}
       {!isAuthPage && (
         <AnimatePresence>
           {isMobileMenuOpen && (
@@ -216,23 +257,25 @@ export function Header() {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
-              className="lg:hidden bg-slate-950/95 backdrop-blur-xl border-b border-slate-800/50 overflow-hidden"
+              className="lg:hidden bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/80 overflow-hidden shadow-2xl"
             >
               <div className="px-4 py-6 space-y-1 max-h-[calc(100vh-4rem)] overflow-y-auto">
+                {/* Navigation Links */}
                 {mainNavItems.map((item, index) => (
                   <motion.div
                     key={item.href}
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.05 }}
+                    transition={{ delay: index * 0.04 }}
                   >
                     <Link
                       href={item.href}
+                      onClick={() => setIsMobileMenuOpen(false)}
                       className={cn(
-                        'block px-4 py-3 rounded-xl text-base font-medium transition-colors',
+                        'block px-4 py-2.5 rounded-xl text-sm font-medium transition-colors',
                         pathname === item.href
-                          ? 'text-blue-400 bg-blue-500/10'
-                          : 'text-slate-300 hover:text-white hover:bg-slate-900'
+                          ? 'text-blue-600 dark:text-blue-400 bg-blue-500/10'
+                          : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-900'
                       )}
                     >
                       {item.label}
@@ -240,42 +283,104 @@ export function Header() {
                   </motion.div>
                 ))}
 
-                {isAdmin && (
-                  <div className="pt-2">
-                    <Link
-                      href="/admin"
-                      className="block px-4 py-3 rounded-xl text-base font-medium text-cyan-400 bg-cyan-500/10"
-                    >
-                      Administrator Dashboard
-                    </Link>
-                  </div>
-                )}
-
-                <div className="pt-4 border-t border-slate-800/80 space-y-3">
-                  {userEmail ? (
-                    <>
-                      <div className="px-4 py-1 text-xs text-slate-400 truncate">
-                        Signed in as <span className="text-cyan-400 font-mono">{userEmail}</span>
+                {/* User Profile Card / Authentication Section in Mobile Menu */}
+                <div className="pt-4 border-t border-slate-200 dark:border-slate-800/80 space-y-3">
+                  {userProfile ? (
+                    <div className="rounded-2xl p-4 bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-3">
+                      {/* Identity Row */}
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white font-bold text-sm overflow-hidden flex-shrink-0">
+                          {userProfile.avatarUrl ? (
+                            <img
+                              src={userProfile.avatarUrl}
+                              alt={userProfile.fullName}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            initials
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                            {userProfile.fullName}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                            {userProfile.email}
+                          </p>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-700 dark:text-cyan-300 border border-blue-500/30">
+                          {userProfile.roleDisplay}
+                        </span>
                       </div>
+
+                      {/* Quick Portal Links */}
+                      <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
+                        <Link
+                          href="/dashboard"
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="flex items-center gap-2 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium"
+                        >
+                          <LayoutDashboard className="h-3.5 w-3.5 text-blue-500" />
+                          Dashboard
+                        </Link>
+                        <Link
+                          href="/account"
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="flex items-center gap-2 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium"
+                        >
+                          <User className="h-3.5 w-3.5 text-cyan-500" />
+                          My Profile
+                        </Link>
+                        <Link
+                          href="/settings"
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="flex items-center gap-2 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium"
+                        >
+                          <Settings className="h-3.5 w-3.5 text-slate-400" />
+                          Settings
+                        </Link>
+                        <Link
+                          href="/settings#security"
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="flex items-center gap-2 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium"
+                        >
+                          <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                          Security
+                        </Link>
+                      </div>
+
+                      {userProfile.isAdmin && (
+                        <Link
+                          href="/admin"
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="flex items-center gap-2 px-3 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-cyan-700 dark:text-cyan-300 text-xs font-semibold"
+                        >
+                          <Shield className="h-4 w-4" />
+                          Administrator Portal
+                        </Link>
+                      )}
+
                       <a
                         href="/api/auth/signout"
-                        className="flex items-center gap-2 px-4 py-3 rounded-xl text-base font-medium text-red-400 hover:bg-red-500/10 transition-colors"
+                        className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-colors w-full"
                       >
-                        <LogOut className="h-4 w-4" />
+                        <LogOut className="h-3.5 w-3.5" />
                         Sign Out
                       </a>
-                    </>
+                    </div>
                   ) : (
                     <div className="grid grid-cols-2 gap-2 pt-1">
                       <Link
                         href="/login"
-                        className="flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 transition-colors text-center"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 transition-colors text-center shadow-sm"
                       >
                         Sign In
                       </Link>
                       <Link
                         href="/signup"
-                        className="flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors text-center"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-800 dark:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-colors text-center"
                       >
                         Create Account
                       </Link>

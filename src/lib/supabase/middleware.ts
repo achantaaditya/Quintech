@@ -7,20 +7,29 @@ import { NextResponse, type NextRequest } from 'next/server';
  * will be redirected to /login with a preserved `next` parameter
  * and a `notice=auth_required` banner.
  */
+/**
+ * Top navigation sections and user portal routes that strictly require user authentication.
+ * Anyone attempting to access these routes without a valid session
+ * will be redirected to /login with a preserved `next` parameter
+ * and a `notice=auth_required` banner.
+ */
 const PROTECTED_NAV_PREFIXES = [
-  '/services',
   '/solutions',
   '/products',
   '/projects',
+  '/dashboard',
+  '/account',
+  '/settings',
 ];
 
 /**
  * Public routes accessible to everyone without logging in.
- * The Homepage ('/'), company introduction, about, team, careers,
+ * The Homepage ('/'), Services ('/services'), company introduction, about, team, careers,
  * contact, and public auth endpoints are open to all visitors.
  */
 const PUBLIC_PATHS = [
   '/',
+  '/services',
   '/about',
   '/team',
   '/careers',
@@ -43,6 +52,7 @@ const PUBLIC_API_PREFIXES = [
   '/api/auth',
   '/api/contact',
   '/api/newsletter',
+  '/api/user',
   '/api/admin/bootstrap', // Protected by ADMIN_BOOTSTRAP_SECRET
 ];
 

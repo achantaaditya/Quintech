@@ -29,14 +29,18 @@ function SignupForm() {
   const notice = searchParams.get('notice');
   const urlError = searchParams.get('error');
 
-  const requestedSection = next.startsWith('/services')
-    ? 'Services'
-    : next.startsWith('/solutions')
+  const requestedSection = next.startsWith('/solutions')
     ? 'Solutions'
     : next.startsWith('/products')
     ? 'Products'
     : next.startsWith('/projects')
     ? 'Projects'
+    : next.startsWith('/dashboard')
+    ? 'User Dashboard'
+    : next.startsWith('/account')
+    ? 'Account Profile'
+    : next.startsWith('/settings')
+    ? 'Account Settings'
     : null;
 
   const [fullName, setFullName] = useState('');
