@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card';
 import { GradientBackground } from '@/components/ui/gradient-background';
 import { CTASection } from '@/components/sections/cta-section';
 import { leadership, teamMembers, departments } from '@/config/company';
-import { Users, CheckCircle2, Sparkles, Briefcase } from 'lucide-react';
+import { Users, CheckCircle2, Sparkles, Briefcase, GraduationCap } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Our Team & Leadership | QUINTECH TECHNOLOGIES',
@@ -178,7 +178,7 @@ export default function TeamPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <SectionHeading
-              eyebrow="Technology & Product Development"
+              eyebrow={`Technology & Product Development • ${teamMembers.length} Core Associates`}
               title="Our Engineering & Development Team"
               description="The engineers and technologists building scalable, intelligent, and user-centric digital solutions across full-stack ecosystems."
             />
@@ -242,9 +242,17 @@ export default function TeamPage() {
                       <div>
                         {/* Department Badge & Name */}
                         <div className="mb-4">
-                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 mb-2.5">
-                            <Briefcase className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                            {member.department}
+                          <div className="flex flex-wrap items-center gap-2 mb-2.5">
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
+                              <Briefcase className="w-3.5 h-3.5 text-cyan-400" />
+                              {member.department}
+                            </div>
+                            {member.academicBackground && (
+                              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-purple-500/10 text-purple-300 border border-purple-500/20">
+                                <GraduationCap className="w-3.5 h-3.5 text-purple-400" />
+                                {member.academicBackground}
+                              </div>
+                            )}
                           </div>
                           <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
                             {member.name}

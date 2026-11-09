@@ -137,6 +137,7 @@ export interface TeamMemberProfile {
   name: string;
   designation: string;
   department: string;
+  academicBackground?: string;
   bio: string;
   responsibilities: string[];
   skills: string[];
@@ -175,6 +176,35 @@ export const teamMembers: TeamMemberProfile[] = [
     ],
     linkedin: '',
     photo: '/images/team/gundlapalli-meghana.jpg',
+  },
+  {
+    name: 'APPANA PHANI VENKAT',
+    designation: 'Data Science Associate',
+    department: 'Data Science & Artificial Intelligence',
+    academicBackground: 'Data Science Student',
+    bio: 'APPANA PHANI VENKAT is a Data Science enthusiast interested in Data Analytics, Machine Learning, and emerging Artificial Intelligence technologies. As a Data Science Associate at Quintech Technologies, he contributes to data-driven research, analytical solutions, machine learning initiatives, and exploring innovative AI applications.',
+    responsibilities: [
+      'Data-Driven Research: Contribute to data-driven research, analytical explorations, and experimental machine learning pipelines.',
+      'Analytical Solutions: Assist in structuring analytical solutions, data cleaning, and statistical modeling workflows.',
+      'Machine Learning Initiatives: Develop, evaluate, and fine-tune predictive models and ML algorithms using Python.',
+      'AI & Emerging Tech: Research and explore innovative applications in Generative AI, Large Language Models (LLMs), and neural systems.',
+      'Statistical Analysis: Perform statistical evaluations, quantitative hypothesis testing, and exploratory data analysis (EDA).',
+      'Data Visualization: Create clear, intuitive data visualizations and insight charts to communicate findings effectively.',
+      'Python Programming: Implement clean, modular, and optimized Python scripts for data science and analysis tasks.',
+      'Continuous Learning: Continuously master emerging data science frameworks, modern AI tools, and cutting-edge methodologies.',
+    ],
+    skills: [
+      'Python Programming',
+      'Data Science',
+      'Data Analytics',
+      'Machine Learning',
+      'Statistical Analysis',
+      'Data Visualization',
+      'Generative AI',
+      'Large Language Models (LLMs)',
+    ],
+    linkedin: '',
+    photo: '/images/team/appana-phani-venkat.jpg',
   },
 ];
 

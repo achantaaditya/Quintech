@@ -3,6 +3,7 @@ import { NavItem } from '@/types';
 export const mainNavItems: NavItem[] = [
   { label: 'Home', href: '/' },
   { label: 'Services', href: '/services' },
+  { label: 'Our Team', href: '/team' },
   { label: 'Solutions', href: '/solutions' },
   { label: 'Products', href: '/products' },
   { label: 'Projects', href: '/projects' },
