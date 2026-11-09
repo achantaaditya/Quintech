@@ -216,14 +216,27 @@ export function Footer() {
             )}
 
             {/* Contact Info */}
-            <div className="mt-6 space-y-2">
+            <div className="mt-6 space-y-2 text-sm text-slate-500 dark:text-slate-400">
               {company.contact.email && (
                 <a
                   href={`mailto:${company.contact.email}`}
-                  className="block text-sm text-slate-500 dark:text-slate-400 hover:text-blue-500 dark:hover:text-cyan-400 transition-colors"
+                  className="block hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                 >
                   {company.contact.email}
                 </a>
+              )}
+              {company.contact.phone && (
+                <a
+                  href={`tel:${company.contact.phone.replace(/\s+/g, '')}`}
+                  className="block hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                >
+                  {company.contact.phone}
+                </a>
+              )}
+              {company.contact.address && (
+                <p className="text-xs text-slate-400 dark:text-slate-500">
+                  {company.contact.address}
+                </p>
               )}
             </div>
           </div>

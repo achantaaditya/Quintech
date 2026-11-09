@@ -2,14 +2,11 @@ import { NavItem } from '@/types';
 
 export const mainNavItems: NavItem[] = [
   { label: 'Home', href: '/' },
-  { label: 'About Us', href: '/about' },
   { label: 'Services', href: '/services' },
   { label: 'Solutions', href: '/solutions' },
   { label: 'Products', href: '/products' },
   { label: 'Projects', href: '/projects' },
-  { label: 'Our Team', href: '/team' },
-  { label: 'Careers', href: '/careers' },
-  { label: 'Contact Us', href: '/contact' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 export const footerLinks = {
@@ -17,7 +14,10 @@ export const footerLinks = {
     { label: 'Home', href: '/' },
     { label: 'About Us', href: '/about' },
     { label: 'Services', href: '/services' },
+    { label: 'Solutions', href: '/solutions' },
+    { label: 'Products', href: '/products' },
     { label: 'Projects', href: '/projects' },
+    { label: 'Our Team', href: '/team' },
     { label: 'Careers', href: '/careers' },
     { label: 'Contact Us', href: '/contact' },
   ],

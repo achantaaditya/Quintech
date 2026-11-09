@@ -141,11 +141,11 @@ export default function TermsAndConditionsPage() {
               <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
                 <p className="font-semibold text-slate-700 dark:text-slate-300">Need legal assistance?</p>
                 <a
-                  href="mailto:contact@quintech.tech"
+                  href="mailto:quintech.info@gmail.com"
                   className="text-blue-600 dark:text-cyan-400 hover:underline flex items-center gap-1.5"
                 >
                   <Mail className="h-3.5 w-3.5" />
-                  <span>contact@quintech.tech</span>
+                  <span>quintech.info@gmail.com</span>
                 </a>
               </div>
             </div>
@@ -205,7 +205,7 @@ export default function TermsAndConditionsPage() {
                   <strong>Strict Password Security:</strong> When updating your password, our server enforces strict credential verification by verifying your current password before committing changes. Passwords must adhere to modern cryptographic complexity standards (minimum 8 characters, uppercase, lowercase, numbers, and symbols).
                 </li>
                 <li>
-                  <strong>Notification of Breach:</strong> You must immediately notify QUINTECH TECHNOLOGIES at <a href="mailto:contact@quintech.tech" className="text-blue-600 dark:text-cyan-400 hover:underline">contact@quintech.tech</a> if you suspect any unauthorized access, compromised credentials, or security incidents involving your account.
+                  <strong>Notification of Breach:</strong> You must immediately notify QUINTECH TECHNOLOGIES at <a href="mailto:quintech.info@gmail.com" className="text-blue-600 dark:text-cyan-400 hover:underline">quintech.info@gmail.com</a> if you suspect any unauthorized access, compromised credentials, or security incidents involving your account.
                 </li>
               </ul>
             </section>
@@ -369,10 +369,19 @@ export default function TermsAndConditionsPage() {
                 <p className="text-slate-600 dark:text-slate-400">
                   Email:{' '}
                   <a
-                    href="mailto:contact@quintech.tech"
+                    href="mailto:quintech.info@gmail.com"
                     className="text-blue-600 dark:text-cyan-400 hover:underline font-semibold"
                   >
-                    contact@quintech.tech
+                    quintech.info@gmail.com
+                  </a>
+                </p>
+                <p className="text-slate-600 dark:text-slate-400">
+                  Phone:{' '}
+                  <a
+                    href="tel:+919000631550"
+                    className="text-blue-600 dark:text-cyan-400 hover:underline font-semibold"
+                  >
+                    +91 90006 31550
                   </a>
                 </p>
                 <p className="text-slate-600 dark:text-slate-400">

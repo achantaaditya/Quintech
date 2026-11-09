@@ -74,13 +74,21 @@ export default function ServicesPage() {
                         </div>
                       </div>
 
-                      <Link
-                        href="/contact"
-                        className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-blue-500 rounded-xl hover:from-blue-500 hover:to-blue-400 transition-all shadow-lg shadow-blue-500/25"
-                      >
-                        Discuss This Service
-                        <ArrowRight className="h-4 w-4" />
-                      </Link>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <Link
+                          href="/start-project"
+                          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0071E3] hover:bg-[#0077ED] rounded-xl transition-all shadow-md shadow-blue-500/20"
+                        >
+                          Request Project
+                          <ArrowRight className="h-4 w-4" />
+                        </Link>
+                        <Link
+                          href="/contact"
+                          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-all"
+                        >
+                          Discuss With Team
+                        </Link>
+                      </div>
                     </div>
 
                     {/* Benefits & Use Cases */}

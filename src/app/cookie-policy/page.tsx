@@ -279,10 +279,19 @@ export default function CookiePolicyPage() {
               <p className="text-slate-600 dark:text-slate-400">
                 Email:{' '}
                 <a
-                  href="mailto:contact@quintech.tech"
+                  href="mailto:quintech.info@gmail.com"
                   className="text-blue-600 dark:text-cyan-400 hover:underline font-semibold"
                 >
-                  contact@quintech.tech
+                  quintech.info@gmail.com
+                </a>
+              </p>
+              <p className="text-slate-600 dark:text-slate-400">
+                Phone:{' '}
+                <a
+                  href="tel:+919000631550"
+                  className="text-blue-600 dark:text-cyan-400 hover:underline font-semibold"
+                >
+                  +91 90006 31550
                 </a>
               </p>
               <p className="text-slate-600 dark:text-slate-400">

@@ -224,3 +224,108 @@ function adminApplicationNotificationTemplate(
     <p style="color:#94a3b8;font-size:14px;">Review this application in the <a href="${process.env.NEXT_PUBLIC_SITE_URL || ''}/admin/applications" style="color:#3b82f6;">admin dashboard</a>.</p>
   `);
 }
+
+export interface ProjectRequestEmailPayload {
+  inquiryNumber: string;
+  projectName: string;
+  category: string;
+  fullName: string;
+  email: string;
+  phone?: string;
+  companyName?: string;
+  budget: string;
+  timeline: string;
+  priority: string;
+  description: string;
+}
+
+export async function sendProjectRequestAcknowledgement(payload: ProjectRequestEmailPayload) {
+  return sendEmail({
+    to: payload.email,
+    subject: `Project Request Received - ${payload.inquiryNumber} | QUINTECH TECHNOLOGIES`,
+    html: projectRequestAcknowledgementTemplate(payload),
+    replyTo: 'quintech.info@gmail.com',
+  });
+}
+
+export async function sendProjectRequestAdminNotification(payload: ProjectRequestEmailPayload) {
+  const adminTarget = ADMIN_EMAIL || 'quintech.info@gmail.com';
+  return sendEmail({
+    to: adminTarget,
+    subject: `[New Project Request] ${payload.inquiryNumber}: ${payload.projectName} (${payload.category})`,
+    html: adminProjectNotificationTemplate(payload),
+    replyTo: payload.email,
+  });
+}
+
+function projectRequestAcknowledgementTemplate(data: ProjectRequestEmailPayload): string {
+  return emailWrapper(`
+    <h2 style="color:#ffffff;font-size:22px;margin:0 0 16px;">Project Request Received</h2>
+    <p style="color:#94a3b8;font-size:14px;line-height:1.6;margin:0 0 16px;">
+      Dear ${data.fullName},
+    </p>
+    <p style="color:#94a3b8;font-size:14px;line-height:1.6;margin:0 0 20px;">
+      Thank you for submitting your project requirements to <strong style="color:#ffffff;">QUINTECH TECHNOLOGIES</strong>. We have successfully registered your request and our engineering leadership is reviewing your specifications.
+    </p>
+
+    <div style="background-color:#0f172a;border-radius:12px;padding:20px;margin:20px 0;border-left:4px solid #0071e3;">
+      <p style="color:#3b82f6;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;margin:0 0 6px;font-weight:600;">Project Inquiry Reference ID</p>
+      <p style="color:#ffffff;font-size:22px;font-weight:700;margin:0 0 12px;letter-spacing:1px;">${data.inquiryNumber}</p>
+
+      <table style="width:100%;border-collapse:collapse;margin-top:8px;">
+        <tr><td style="color:#64748b;padding:6px 0;font-size:13px;width:140px;">Project Name:</td><td style="color:#ffffff;padding:6px 0;font-size:13px;font-weight:600;">${data.projectName}</td></tr>
+        <tr><td style="color:#64748b;padding:6px 0;font-size:13px;">Category:</td><td style="color:#94a3b8;padding:6px 0;font-size:13px;">${data.category}</td></tr>
+        <tr><td style="color:#64748b;padding:6px 0;font-size:13px;">Estimated Budget:</td><td style="color:#94a3b8;padding:6px 0;font-size:13px;">${data.budget}</td></tr>
+        <tr><td style="color:#64748b;padding:6px 0;font-size:13px;">Expected Timeline:</td><td style="color:#94a3b8;padding:6px 0;font-size:13px;">${data.timeline}</td></tr>
+        <tr><td style="color:#64748b;padding:6px 0;font-size:13px;">Status:</td><td style="color:#10b981;padding:6px 0;font-size:13px;font-weight:600;">Submitted (Under Review)</td></tr>
+      </table>
+    </div>
+
+    <h3 style="color:#ffffff;font-size:16px;margin:24px 0 10px;">What Happens Next?</h3>
+    <ol style="color:#94a3b8;font-size:14px;line-height:1.7;margin:0 0 24px;padding-left:20px;">
+      <li><strong style="color:#ffffff;">Technical Evaluation:</strong> Our solution architects review your functional requirements, technical stack, and architecture scope.</li>
+      <li><strong style="color:#ffffff;">Direct Consultation:</strong> We will reach out via email or phone within 24 to 48 business hours to discuss feasibility and align on technical milestones.</li>
+      <li><strong style="color:#ffffff;">Live Dashboard Tracking:</strong> You can track this request, view team updates, and download proposals anytime through your authenticated <a href="${process.env.NEXT_PUBLIC_SITE_URL || 'https://quintech.vercel.app'}/dashboard?tab=requests" style="color:#3b82f6;text-decoration:underline;">Quintech User Dashboard</a>.</li>
+    </ol>
+
+    <div style="background-color:#1e293b;border-radius:8px;padding:16px;margin:20px 0;font-size:12px;color:#94a3b8;">
+      <p style="margin:0 0 6px;color:#ffffff;font-weight:600;">Need immediate assistance or have additional project files?</p>
+      <p style="margin:0 0 4px;">Official Email: <a href="mailto:quintech.info@gmail.com" style="color:#3b82f6;text-decoration:underline;">quintech.info@gmail.com</a></p>
+      <p style="margin:0;">Official Contact: <a href="tel:+919000631550" style="color:#3b82f6;text-decoration:underline;">+91 90006 31550</a></p>
+    </div>
+
+    <p style="color:#94a3b8;font-size:14px;line-height:1.6;margin:24px 0 0;">
+      Warm regards,<br/>
+      <strong style="color:#ffffff;">The Engineering &amp; Client Solutions Team</strong><br/>
+      QUINTECH TECHNOLOGIES
+    </p>
+  `);
+}
+
+function adminProjectNotificationTemplate(data: ProjectRequestEmailPayload): string {
+  return emailWrapper(`
+    <h2 style="color:#ffffff;font-size:22px;margin:0 0 16px;">🚀 New Project Request Received</h2>
+    <div style="background-color:#0f172a;border-radius:8px;padding:16px;margin:16px 0;">
+      <table style="width:100%;border-collapse:collapse;">
+        <tr><td style="color:#64748b;padding:6px 0;font-size:13px;width:130px;">Inquiry ID:</td><td style="color:#3b82f6;padding:6px 0;font-size:14px;font-weight:700;">${data.inquiryNumber}</td></tr>
+        <tr><td style="color:#64748b;padding:6px 0;font-size:13px;">Project Name:</td><td style="color:#ffffff;padding:6px 0;font-size:13px;font-weight:600;">${data.projectName}</td></tr>
+        <tr><td style="color:#64748b;padding:6px 0;font-size:13px;">Client:</td><td style="color:#ffffff;padding:6px 0;font-size:13px;">${data.fullName} (${data.email})</td></tr>
+        <tr><td style="color:#64748b;padding:6px 0;font-size:13px;">Phone:</td><td style="color:#ffffff;padding:6px 0;font-size:13px;">${data.phone || 'N/A'}</td></tr>
+        <tr><td style="color:#64748b;padding:6px 0;font-size:13px;">Company:</td><td style="color:#ffffff;padding:6px 0;font-size:13px;">${data.companyName || 'Individual / N/A'}</td></tr>
+        <tr><td style="color:#64748b;padding:6px 0;font-size:13px;">Category:</td><td style="color:#ffffff;padding:6px 0;font-size:13px;">${data.category}</td></tr>
+        <tr><td style="color:#64748b;padding:6px 0;font-size:13px;">Budget:</td><td style="color:#ffffff;padding:6px 0;font-size:13px;">${data.budget}</td></tr>
+        <tr><td style="color:#64748b;padding:6px 0;font-size:13px;">Timeline:</td><td style="color:#ffffff;padding:6px 0;font-size:13px;">${data.timeline}</td></tr>
+        <tr><td style="color:#64748b;padding:6px 0;font-size:13px;">Priority:</td><td style="color:#eab308;padding:6px 0;font-size:13px;font-weight:600;">${data.priority}</td></tr>
+      </table>
+    </div>
+
+    <div style="background-color:#1e293b;border-radius:8px;padding:16px;margin:16px 0;">
+      <p style="color:#94a3b8;font-size:12px;margin:0 0 6px;text-transform:uppercase;">Description Preview:</p>
+      <p style="color:#ffffff;font-size:13px;line-height:1.6;margin:0;">${data.description}</p>
+    </div>
+
+    <p style="color:#94a3b8;font-size:14px;margin-top:20px;">
+      Manage this inquiry, assign owners, or post client updates in the <a href="${process.env.NEXT_PUBLIC_SITE_URL || ''}/admin/project-requests" style="color:#3b82f6;text-decoration:underline;font-weight:600;">Admin Project Portal</a>.
+    </p>
+  `);
+}

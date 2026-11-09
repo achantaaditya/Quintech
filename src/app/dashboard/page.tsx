@@ -94,10 +94,54 @@ export interface UserPreferences {
   theme?: string;
 }
 
+export interface ProjectRequestItem {
+  id: string;
+  inquiry_number: string;
+  project_name: string;
+  category: string;
+  description: string;
+  problem_statement?: string;
+  objectives?: string;
+  target_audience?: string;
+  expected_outcome?: string;
+  technical_requirements?: string;
+  preferred_technologies?: string[];
+  integrations?: string;
+  budget: string;
+  timeline: string;
+  priority: string;
+  status: string;
+  assigned_to?: string;
+  created_at: string;
+  updated_at: string;
+  project_attachments?: Array<{
+    id: string;
+    file_name: string;
+    file_path: string;
+    file_size?: number;
+    file_type?: string;
+  }>;
+  project_updates?: Array<{
+    id: string;
+    title: string;
+    message: string;
+    author_name: string;
+    created_at: string;
+  }>;
+  project_status_history?: Array<{
+    id: string;
+    previous_status?: string;
+    new_status: string;
+    notes?: string;
+    created_at: string;
+  }>;
+}
+
 type TabType =
   | 'overview'
   | 'profile'
   | 'projects'
+  | 'requests'
   | 'services'
   | 'notifications'
   | 'account-settings'
@@ -119,6 +163,8 @@ function DashboardContent() {
 
   // Data states
   const [projects, setProjects] = useState<EnterpriseProject[]>([]);
+  const [projectRequests, setProjectRequests] = useState<ProjectRequestItem[]>([]);
+  const [selectedRequest, setSelectedRequest] = useState<ProjectRequestItem | null>(null);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [activities, setActivities] = useState<ActivityItem[]>([]);
@@ -253,6 +299,13 @@ function DashboardContent() {
           .then((r) => r.json())
           .then((d) => {
             if (d.requests) setPrivacyRequests(d.requests);
+          })
+          .catch(() => {});
+
+        fetch('/api/project-requests')
+          .then((r) => r.json())
+          .then((d) => {
+            if (d.requests) setProjectRequests(d.requests);
           })
           .catch(() => {});
       } catch {
@@ -833,6 +886,29 @@ function DashboardContent() {
                     }`}
                   >
                     {projects.length}
+                  </span>
+                </button>
+
+                <button
+                  onClick={() => handleTabChange('requests')}
+                  className={`flex items-center justify-between gap-3 px-4 py-3 rounded-2xl text-xs font-semibold transition-all whitespace-nowrap lg:whitespace-normal w-full text-left ${
+                    activeTab === 'requests'
+                      ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-500/25'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <FileText className="h-4 w-4" />
+                    <span>My Project Requests</span>
+                  </div>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      activeTab === 'requests'
+                        ? 'bg-white/20 text-white'
+                        : 'bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300'
+                    }`}
+                  >
+                    {projectRequests.length}
                   </span>
                 </button>
 
@@ -1522,6 +1598,272 @@ function DashboardContent() {
                     </Card>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* ============================================================ */}
+            {/* 3B. MY PROJECT REQUESTS TAB */}
+            {/* ============================================================ */}
+            {activeTab === 'requests' && (
+              <div className="space-y-6 animate-fadeIn">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                      <FileText className="h-5 w-5 text-[#0071E3]" />
+                      <span>My Project Requests</span>
+                    </h2>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                      Track your submitted inquiries, technical evaluations, milestone progression, and team updates.
+                    </p>
+                  </div>
+                  <Link
+                    href="/start-project"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold text-white bg-[#0071E3] hover:bg-[#0077ED] transition-all shadow-md shadow-blue-500/20"
+                  >
+                    <span>Submit New Project</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+
+                {projectRequests.length === 0 ? (
+                  <Card
+                    variant="glass"
+                    className="p-12 text-center border border-slate-200 dark:border-slate-800 rounded-3xl"
+                  >
+                    <div className="w-16 h-16 rounded-2xl bg-blue-500/10 text-[#0071E3] flex items-center justify-center mx-auto mb-4">
+                      <FileText className="h-8 w-8" />
+                    </div>
+                    <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
+                      No Project Requests Yet
+                    </h3>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto mb-6 leading-relaxed">
+                      You haven&apos;t submitted any project requirements yet. Share your product vision with Quintech Technologies and our senior engineers will prepare an architectural roadmap.
+                    </p>
+                    <Link
+                      href="/start-project"
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-semibold text-white bg-[#0071E3] hover:bg-[#0077ED] transition-all shadow-md"
+                    >
+                      <span>Start Your Project</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </Card>
+                ) : (
+                  <div className="space-y-6">
+                    {projectRequests.map((req) => {
+                      const stages = [
+                        'Submitted',
+                        'Under Review',
+                        'Requirements Discussion',
+                        'Proposal Sent',
+                        'Approved',
+                        'In Progress',
+                        'Completed',
+                      ];
+                      const currentStageIdx = stages.indexOf(req.status);
+                      const isRejected = req.status === 'Rejected / Closed';
+
+                      return (
+                        <Card
+                          key={req.id}
+                          variant="glass"
+                          className="p-6 sm:p-8 border border-slate-200 dark:border-slate-800 rounded-3xl space-y-6 shadow-md"
+                        >
+                          {/* Card Header */}
+                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2 mb-2">
+                                <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-500/10 text-[#0071E3] dark:text-blue-400 border border-blue-500/20">
+                                  {req.inquiry_number}
+                                </span>
+                                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                                  {req.category}
+                                </span>
+                                <span
+                                  className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                                    req.priority === 'Urgent'
+                                      ? 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20'
+                                      : req.priority === 'High'
+                                      ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
+                                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                                  }`}
+                                >
+                                  {req.priority} Priority
+                                </span>
+                              </div>
+
+                              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                                {req.project_name}
+                              </h3>
+                              <p className="text-xs text-slate-500 mt-1">
+                                Submitted on {new Date(req.created_at).toLocaleDateString('en-US', {
+                                  month: 'short',
+                                  day: 'numeric',
+                                  year: 'numeric',
+                                })}
+                              </p>
+                            </div>
+
+                            {/* Status Badge */}
+                            <div>
+                              <span
+                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
+                                  isRejected
+                                    ? 'bg-red-500/10 text-red-600 border border-red-500/20'
+                                    : req.status === 'Completed'
+                                    ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20'
+                                    : req.status === 'In Progress'
+                                    ? 'bg-cyan-500/10 text-cyan-600 border border-cyan-500/20'
+                                    : req.status === 'Approved'
+                                    ? 'bg-green-500/10 text-green-600 border border-green-500/20'
+                                    : 'bg-blue-500/10 text-[#0071E3] border border-blue-500/20'
+                                }`}
+                              >
+                                <span className="w-2 h-2 rounded-full bg-current animate-pulse" />
+                                {req.status}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Progress Tracker Stepper */}
+                          {!isRejected && (
+                            <div>
+                              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">
+                                Project Lifecycle Progress
+                              </p>
+                              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+                                {stages.map((stg, idx) => {
+                                  const isPassed = currentStageIdx >= idx;
+                                  const isCurrent = currentStageIdx === idx;
+                                  return (
+                                    <div
+                                      key={stg}
+                                      className={`p-2 rounded-xl text-center border text-[11px] transition-all ${
+                                        isCurrent
+                                          ? 'border-[#0071E3] bg-[#0071E3] text-white font-bold shadow-sm'
+                                          : isPassed
+                                          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-medium'
+                                          : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-black/20 text-slate-400'
+                                      }`}
+                                    >
+                                      <div className="text-[10px] opacity-75">Step {idx + 1}</div>
+                                      <div className="truncate mt-0.5" title={stg}>
+                                        {stg}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Scope & Parameters Grid */}
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-black/30 border border-slate-200 dark:border-slate-800 text-xs">
+                            <div>
+                              <span className="text-slate-400">Estimated Budget:</span>
+                              <p className="font-semibold text-slate-900 dark:text-white mt-0.5">
+                                {req.budget}
+                              </p>
+                            </div>
+                            <div>
+                              <span className="text-slate-400">Expected Timeline:</span>
+                              <p className="font-semibold text-slate-900 dark:text-white mt-0.5">
+                                {req.timeline}
+                              </p>
+                            </div>
+                            <div>
+                              <span className="text-slate-400">Assigned Team:</span>
+                              <p className="font-semibold text-slate-900 dark:text-white mt-0.5">
+                                {req.assigned_to || 'Quintech Architectural Board'}
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Description */}
+                          <div>
+                            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                              Project Scope
+                            </p>
+                            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50/50 dark:bg-slate-900/40 p-4 rounded-2xl border border-slate-200 dark:border-slate-800/80">
+                              {req.description}
+                            </p>
+                          </div>
+
+                          {/* Technologies */}
+                          {req.preferred_technologies && req.preferred_technologies.length > 0 && (
+                            <div>
+                              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                                Preferred Technologies
+                              </p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {req.preferred_technologies.map((t) => (
+                                  <span
+                                    key={t}
+                                    className="px-2.5 py-1 rounded-full text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium"
+                                  >
+                                    {t}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Team Communication Updates */}
+                          {req.project_updates && req.project_updates.length > 0 && (
+                            <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
+                              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                                <Sparkles className="h-3.5 w-3.5 text-[#0071E3]" />
+                                <span>Team Updates &amp; Communications ({req.project_updates.length})</span>
+                              </p>
+                              <div className="space-y-3">
+                                {req.project_updates.map((upd) => (
+                                  <div
+                                    key={upd.id}
+                                    className="p-4 rounded-2xl bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/20 text-xs space-y-1"
+                                  >
+                                    <div className="flex items-center justify-between">
+                                      <p className="font-bold text-slate-900 dark:text-white">
+                                        {upd.title}
+                                      </p>
+                                      <span className="text-[10px] text-slate-400">
+                                        {new Date(upd.created_at).toLocaleDateString()}
+                                      </span>
+                                    </div>
+                                    <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                      {upd.message}
+                                    </p>
+                                    <p className="text-[10px] text-slate-400 pt-1">
+                                      Posted by {upd.author_name}
+                                    </p>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Attachments */}
+                          {req.project_attachments && req.project_attachments.length > 0 && (
+                            <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
+                              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                                Attached Requirements Documents ({req.project_attachments.length})
+                              </p>
+                              <div className="flex flex-wrap gap-2">
+                                {req.project_attachments.map((att) => (
+                                  <div
+                                    key={att.id}
+                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300"
+                                  >
+                                    <FileText className="h-3.5 w-3.5 text-[#0071E3]" />
+                                    <span>{att.file_name}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </Card>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
@@ -2280,7 +2622,16 @@ function DashboardContent() {
                         Location: Hyderabad, Telangana, India
                       </p>
                       <p className="text-[11px] text-blue-600 dark:text-cyan-400">
-                        Email: contact@quintech.tech
+                        Email:{' '}
+                        <a href="mailto:quintech.info@gmail.com" className="hover:underline">
+                          quintech.info@gmail.com
+                        </a>
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Phone:{' '}
+                        <a href="tel:+919000631550" className="hover:underline text-blue-600 dark:text-cyan-400">
+                          +91 90006 31550
+                        </a>
                       </p>
                     </div>
 
@@ -2599,19 +2950,25 @@ function DashboardContent() {
                   <Card variant="glass" className="p-5 border border-slate-200 dark:border-slate-800">
                     <Mail className="h-5 w-5 text-blue-500 mb-2" />
                     <h4 className="text-xs font-bold text-slate-900 dark:text-white">Email Support</h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      enterprise@quintech.in
-                    </p>
+                    <a
+                      href="mailto:quintech.info@gmail.com"
+                      className="text-[11px] text-slate-600 dark:text-slate-300 hover:text-blue-500 dark:hover:text-blue-400 hover:underline mt-0.5 block truncate"
+                    >
+                      quintech.info@gmail.com
+                    </a>
                     <p className="text-[10px] text-emerald-500 mt-2">Response within 2 hours</p>
                   </Card>
 
                   <Card variant="glass" className="p-5 border border-slate-200 dark:border-slate-800">
                     <Phone className="h-5 w-5 text-cyan-500 mb-2" />
                     <h4 className="text-xs font-bold text-slate-900 dark:text-white">Direct Hotline</h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      +91 94947 04040
-                    </p>
-                    <p className="text-[10px] text-slate-400 mt-2">Mon - Sat, 9am - 8pm IST</p>
+                    <a
+                      href="tel:+919000631550"
+                      className="text-[11px] text-slate-600 dark:text-slate-300 hover:text-cyan-500 dark:hover:text-cyan-400 hover:underline mt-0.5 block"
+                    >
+                      +91 90006 31550
+                    </a>
+                    <p className="text-[10px] text-slate-400 mt-2">Mon - Sat, 9am - 6pm IST</p>
                   </Card>
 
                   <Card variant="glass" className="p-5 border border-slate-200 dark:border-slate-800">

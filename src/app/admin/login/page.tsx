@@ -116,7 +116,7 @@ function AdminLoginForm() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@quintech.tech"
+                placeholder="quintech.info@gmail.com"
                 required
                 autoComplete="username"
               />

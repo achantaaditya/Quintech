@@ -41,6 +41,8 @@ function SignupForm() {
     ? 'Account Profile'
     : next.startsWith('/settings')
     ? 'Account Settings'
+    : next.startsWith('/start-project')
+    ? 'Start Your Project'
     : null;
 
   const [fullName, setFullName] = useState('');
@@ -185,8 +187,23 @@ function SignupForm() {
           </p>
         </div>
 
+        {/* Project Request Notice Banner */}
+        {(notice === 'start_project' || next.startsWith('/start-project')) && (
+          <div className="mb-6 p-4 rounded-2xl bg-blue-500/10 border border-blue-500/30 flex items-start gap-3 text-xs sm:text-sm text-blue-800 dark:text-cyan-300 shadow-md backdrop-blur-md">
+            <ShieldCheck className="h-5 w-5 text-blue-600 dark:text-cyan-400 mt-0.5 flex-shrink-0" />
+            <div>
+              <p className="font-semibold text-slate-900 dark:text-white mb-0.5">
+                Submit Your Project Requirements
+              </p>
+              <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-xs sm:text-sm">
+                Create an account or sign in to submit your project requirements to Quintech Technologies.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Mandatory Authentication Notice Banner */}
-        {notice === 'auth_required' && (
+        {notice === 'auth_required' && !next.startsWith('/start-project') && (
           <div className="mb-6 p-4 rounded-2xl bg-blue-500/10 border border-blue-500/30 flex items-start gap-3 text-xs sm:text-sm text-blue-800 dark:text-cyan-300 shadow-md backdrop-blur-md">
             <ShieldCheck className="h-5 w-5 text-blue-600 dark:text-cyan-400 mt-0.5 flex-shrink-0" />
             <div>
@@ -250,7 +267,7 @@ function SignupForm() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="aditya@quintech.tech"
+                placeholder="name@company.com"
                 required
                 autoComplete="email"
               />

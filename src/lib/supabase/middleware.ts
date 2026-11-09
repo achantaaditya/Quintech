@@ -20,6 +20,7 @@ const PROTECTED_NAV_PREFIXES = [
   '/dashboard',
   '/account',
   '/settings',
+  '/start-project',
 ];
 
 /**
@@ -55,6 +56,7 @@ const PUBLIC_API_PREFIXES = [
   '/api/contact',
   '/api/newsletter',
   '/api/user',
+  '/api/project-requests',
   '/api/admin/bootstrap', // Protected by ADMIN_BOOTSTRAP_SECRET
 ];
 
@@ -119,7 +121,11 @@ export async function updateSession(request: NextRequest) {
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname = '/login';
       redirectUrl.searchParams.set('next', `${pathname}${search}`);
-      redirectUrl.searchParams.set('notice', 'auth_required');
+      if (pathname.startsWith('/start-project')) {
+        redirectUrl.searchParams.set('notice', 'start_project');
+      } else {
+        redirectUrl.searchParams.set('notice', 'auth_required');
+      }
       return NextResponse.redirect(redirectUrl);
     }
 

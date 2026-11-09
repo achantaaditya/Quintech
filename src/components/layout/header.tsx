@@ -126,7 +126,7 @@ export function Header() {
       className={cn(
         'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
         isScrolled
-          ? 'bg-white/90 dark:bg-slate-950/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/50 shadow-md shadow-slate-900/5 dark:shadow-black/10'
+          ? 'bg-white/80 dark:bg-black/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/10 shadow-sm'
           : 'bg-transparent'
       )}
     >
@@ -201,10 +201,10 @@ export function Header() {
               <>
                 {/* CTA Button - Desktop */}
                 <Link
-                  href="/contact"
-                  className="hidden xl:inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-gradient-to-r from-blue-600 to-blue-500 rounded-xl hover:from-blue-500 hover:to-blue-400 transition-all duration-200 shadow-md shadow-blue-500/20"
+                  href="/start-project"
+                  className="hidden xl:inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-[#0071E3] hover:bg-[#0077ED] rounded-full transition-all shadow-sm hover:shadow"
                 >
-                  Get in Touch
+                  Start Your Project
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
 
@@ -215,13 +215,13 @@ export function Header() {
                   <div className="hidden sm:flex items-center gap-2">
                     <Link
                       href="/login"
-                      className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-cyan-400 bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900 dark:hover:bg-slate-800 rounded-xl transition-colors border border-slate-300 dark:border-slate-800 shadow-sm"
+                      className="inline-flex items-center px-4 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900 dark:hover:bg-slate-800 rounded-full transition-colors border border-slate-300 dark:border-slate-800"
                     >
                       Sign In
                     </Link>
                     <Link
                       href="/signup"
-                      className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold text-white bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 rounded-xl transition-all shadow-sm"
+                      className="inline-flex items-center px-4 py-1.5 text-xs font-semibold text-white bg-[#0071E3] hover:bg-[#0077ED] rounded-full transition-all shadow-sm"
                     >
                       Create Account
                     </Link>
@@ -284,6 +284,18 @@ export function Header() {
                     </Link>
                   </motion.div>
                 ))}
+
+                {/* Mobile Start Your Project CTA */}
+                <div className="pt-2 pb-1">
+                  <Link
+                    href="/start-project"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold text-white bg-[#0071E3] hover:bg-[#0077ED] transition-all shadow-sm w-full"
+                  >
+                    <span>Start Your Project</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
 
                 {/* User Profile Card / Authentication Section in Mobile Menu */}
                 <div className="pt-4 border-t border-slate-200 dark:border-slate-800/80 space-y-3">

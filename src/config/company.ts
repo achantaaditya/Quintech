@@ -53,9 +53,9 @@ export const company = {
     },
   ],
   contact: {
-    email: 'contact@quintech.tech',
-    phone: '',
-    address: '',
+    email: 'quintech.info@gmail.com',
+    phone: '+91 90006 31550',
+    address: 'Hyderabad, Telangana, India',
   },
   social: {
     linkedin: '',

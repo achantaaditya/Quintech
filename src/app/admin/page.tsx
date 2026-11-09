@@ -5,11 +5,12 @@ import Link from 'next/link';
 import {
   Mail, Briefcase, FolderOpen,
   Wrench, Users, Settings, Image, Activity, Globe, ShieldAlert,
-  LogOut, ChevronRight, ShieldCheck,
+  LogOut, ChevronRight, ShieldCheck, Layers,
 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 
 const adminModules = [
+  { title: 'Project Requests', icon: Layers, href: '/admin/project-requests', description: 'Client onboarding inquiries, status workflows & quotes' },
   { title: 'Contact Enquiries', icon: Mail, href: '/admin/enquiries', description: 'Review and reply to contact enquiries' },
   { title: 'Careers & Recruitment', icon: Briefcase, href: '/admin/applications', description: 'Candidate applications, skills & resumes' },
   { title: 'Login Activity', icon: Activity, href: '/admin/login-activity', description: 'Real-time authentication monitoring & brute force checks' },
