@@ -329,3 +329,50 @@ function adminProjectNotificationTemplate(data: ProjectRequestEmailPayload): str
     </p>
   `);
 }
+
+export async function sendPasswordResetEmail(email: string, resetUrl: string) {
+  return sendEmail({
+    to: email,
+    subject: 'Reset Your Quintech Account Password',
+    html: passwordResetTemplate(resetUrl),
+    replyTo: 'quintech.info@gmail.com',
+  });
+}
+
+export function passwordResetTemplate(resetUrl: string): string {
+  return emailWrapper(`
+    <h2 style="color:#ffffff;font-size:22px;margin:0 0 16px;">Reset Your Quintech Account Password</h2>
+    <p style="color:#94a3b8;font-size:14px;line-height:1.6;margin:0 0 16px;">
+      We received a request to reset the password for your <strong style="color:#ffffff;">QUINTECH TECHNOLOGIES</strong> account.
+    </p>
+
+    <div style="background-color:#0f172a;border-radius:12px;padding:24px;margin:24px 0;text-align:center;border:1px solid #1e293b;">
+      <p style="color:#cbd5e1;font-size:13px;line-height:1.6;margin:0 0 20px;">
+        Click the secure button below to choose a new, strong password:
+      </p>
+      <a href="${resetUrl}" style="display:inline-block;background:linear-gradient(135deg,#2563eb 0%,#0071e3 100%);color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 32px;border-radius:10px;box-shadow:0 4px 12px rgba(37,99,235,0.3);letter-spacing:0.5px;">
+        Reset My Password
+      </a>
+      <p style="color:#64748b;font-size:11px;margin:18px 0 0;">
+        Or copy and paste this link into your browser:<br/>
+        <span style="color:#38bdf8;word-break:break-all;">${resetUrl}</span>
+      </p>
+    </div>
+
+    <div style="background-color:#1e293b;border-radius:8px;padding:16px;margin:20px 0;border-left:4px solid #f59e0b;">
+      <p style="color:#f59e0b;font-size:12px;font-weight:600;margin:0 0 4px;text-transform:uppercase;letter-spacing:1px;">Security Notice</p>
+      <p style="color:#94a3b8;font-size:12px;line-height:1.6;margin:0 0 8px;">
+        This single-use password reset link will expire in <strong>1 hour</strong>.
+      </p>
+      <p style="color:#94a3b8;font-size:12px;line-height:1.6;margin:0;">
+        If you did not request a password reset, please ignore this email or contact support at <a href="mailto:quintech.info@gmail.com" style="color:#38bdf8;text-decoration:underline;">quintech.info@gmail.com</a>.
+      </p>
+    </div>
+
+    <p style="color:#94a3b8;font-size:14px;line-height:1.6;margin:24px 0 0;">
+      Warm regards,<br/>
+      <strong style="color:#ffffff;">Security &amp; Engineering Operations</strong><br/>
+      QUINTECH TECHNOLOGIES
+    </p>
+  `);
+}

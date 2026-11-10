@@ -11,13 +11,12 @@ interface SocialAuthButtonsProps {
 
 interface ProviderStatus {
   google: boolean;
-  azure: boolean;
   github: boolean;
   email: boolean;
 }
 
 export function SocialAuthButtons({ next = '/', onError }: SocialAuthButtonsProps) {
-  const [loadingProvider, setLoadingProvider] = useState<'google' | 'azure' | 'github' | null>(null);
+  const [loadingProvider, setLoadingProvider] = useState<'google' | 'github' | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
   const [providers, setProviders] = useState<ProviderStatus | null>(null);
@@ -34,7 +33,6 @@ export function SocialAuthButtons({ next = '/', onError }: SocialAuthButtonsProp
           if (mounted) {
             setProviders({
               google: Boolean(data.google),
-              azure: Boolean(data.azure),
               github: Boolean(data.github),
               email: Boolean(data.email ?? true),
             });
@@ -43,7 +41,7 @@ export function SocialAuthButtons({ next = '/', onError }: SocialAuthButtonsProp
       } catch {
         // Fallback: assume all false until verified
         if (mounted) {
-          setProviders({ google: false, azure: false, github: false, email: true });
+          setProviders({ google: false, github: false, email: true });
         }
       } finally {
         if (mounted) setIsLoadingProviders(false);
@@ -55,14 +53,13 @@ export function SocialAuthButtons({ next = '/', onError }: SocialAuthButtonsProp
     };
   }, []);
 
-  const handleOAuthSignIn = async (provider: 'google' | 'azure' | 'github') => {
-    const providerName =
-      provider === 'google' ? 'Google' : provider === 'azure' ? 'Microsoft' : 'GitHub';
+  const handleOAuthSignIn = async (provider: 'google' | 'github') => {
+    const providerName = provider === 'google' ? 'Google' : 'GitHub';
 
     setErrorMessage(null);
     setNoticeMessage(null);
 
-    // If we know the provider is not enabled in Supabase Auth, do not attempt to trigger the failing API call
+    // If we know the provider is not enabled in Supabase Auth, do not attempt to trigger failing API call
     if (providers && !providers[provider]) {
       const msg = `${providerName} Sign-In is awaiting Client ID and Secret configuration in your Supabase Project Dashboard. Please sign in with email and password below.`;
       setNoticeMessage(msg);
@@ -101,7 +98,7 @@ export function SocialAuthButtons({ next = '/', onError }: SocialAuthButtonsProp
 
       if (err instanceof Error) {
         if (err.message.includes('missing OAuth secret')) {
-          message = `${providerName} Sign-In is missing the OAuth Client Secret in Supabase. Please enter the Client Secret in Supabase Dashboard (Authentication -> Providers -> Google).`;
+          message = `${providerName} Sign-In is missing the OAuth Client Secret in Supabase. Please enter the Client Secret in Supabase Dashboard (Authentication -> Providers -> ${providerName}).`;
         } else if (
           err.message.includes('provider is not enabled') ||
           err.message.includes('Unsupported provider') ||
@@ -120,7 +117,6 @@ export function SocialAuthButtons({ next = '/', onError }: SocialAuthButtonsProp
   };
 
   const isGoogleEnabled = providers ? providers.google : false;
-  const isAzureEnabled = providers ? providers.azure : false;
   const isGithubEnabled = providers ? providers.github : false;
 
   return (
@@ -143,7 +139,7 @@ export function SocialAuthButtons({ next = '/', onError }: SocialAuthButtonsProp
         </div>
       )}
 
-      {/* Primary: Google Sign In */}
+      {/* Option 1: Continue with Google */}
       <div className="relative">
         <button
           type="button"
@@ -187,54 +183,23 @@ export function SocialAuthButtons({ next = '/', onError }: SocialAuthButtonsProp
         </button>
       </div>
 
-      {/* Secondary Providers: Microsoft & GitHub */}
-      <div className="grid grid-cols-2 gap-3">
-        {/* Microsoft Sign In */}
-        <button
-          type="button"
-          disabled={loadingProvider !== null}
-          onClick={() => handleOAuthSignIn('azure')}
-          className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-medium text-xs transition-all duration-200 group ${
-            isAzureEnabled
-              ? 'text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 dark:text-slate-200 dark:bg-slate-900/80 dark:hover:bg-slate-800 dark:border-slate-700/80'
-              : 'text-slate-600 bg-slate-100 border border-slate-200 dark:text-slate-400 dark:bg-slate-900/50 dark:border-slate-800/80'
-          }`}
-          title={isAzureEnabled ? 'Sign in with Microsoft' : 'Setup Required: Pending Azure Client ID in Supabase'}
-        >
-          {loadingProvider === 'azure' ? (
-            <Loader2 className="h-4 w-4 animate-spin text-cyan-500 dark:text-cyan-400" />
-          ) : (
-            <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 21 21">
-              <rect x="1" y="1" width="9" height="9" fill="#F25022" />
-              <rect x="11" y="1" width="9" height="9" fill="#7FBA00" />
-              <rect x="1" y="11" width="9" height="9" fill="#00A4EF" />
-              <rect x="11" y="11" width="9" height="9" fill="#FFB900" />
-            </svg>
-          )}
-          <span className="group-hover:text-slate-900 dark:group-hover:text-white">Microsoft</span>
-          {!isLoadingProviders && !isAzureEnabled && (
-            <span className="text-[9px] text-amber-600 dark:text-amber-400/80 bg-amber-500/15 px-1.5 py-0.2 rounded">
-              Config
-            </span>
-          )}
-        </button>
-
-        {/* GitHub Sign In */}
+      {/* Option 2: Continue with GitHub */}
+      <div className="relative">
         <button
           type="button"
           disabled={loadingProvider !== null}
           onClick={() => handleOAuthSignIn('github')}
-          className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-medium text-xs transition-all duration-200 group ${
+          className={`w-full relative flex items-center justify-center gap-3 py-3 px-4 rounded-xl font-medium text-sm transition-all duration-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-500/50 disabled:cursor-not-allowed group ${
             isGithubEnabled
-              ? 'text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 dark:text-slate-200 dark:bg-slate-900/80 dark:hover:bg-slate-800 dark:border-slate-700/80'
-              : 'text-slate-600 bg-slate-100 border border-slate-200 dark:text-slate-400 dark:bg-slate-900/50 dark:border-slate-800/80'
+              ? 'text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 dark:text-slate-100 dark:bg-slate-900/90 dark:hover:bg-slate-800 dark:border-slate-700/80 hover:shadow-md'
+              : 'text-slate-700 bg-slate-100/80 border border-slate-300 dark:text-slate-300 dark:bg-slate-900/60 dark:border-slate-800/80'
           }`}
-          title={isGithubEnabled ? 'Sign in with GitHub' : 'Setup Required: Pending GitHub Client ID in Supabase'}
+          title={isGithubEnabled ? 'Sign in with your GitHub account' : 'Setup Required: Pending GitHub Client ID in Supabase'}
         >
           {loadingProvider === 'github' ? (
-            <Loader2 className="h-4 w-4 animate-spin text-slate-500 dark:text-slate-400" />
+            <Loader2 className="h-5 w-5 animate-spin text-slate-500 dark:text-slate-400" />
           ) : (
-            <svg className="w-4 h-4 flex-shrink-0 text-slate-800 dark:text-white fill-current" viewBox="0 0 24 24">
+            <svg className="w-5 h-5 flex-shrink-0 text-slate-800 dark:text-white fill-current" viewBox="0 0 24 24">
               <path
                 fillRule="evenodd"
                 clipRule="evenodd"
@@ -242,10 +207,10 @@ export function SocialAuthButtons({ next = '/', onError }: SocialAuthButtonsProp
               />
             </svg>
           )}
-          <span className="group-hover:text-slate-900 dark:group-hover:text-white">GitHub</span>
+          <span className="group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Continue with GitHub</span>
           {!isLoadingProviders && !isGithubEnabled && (
-            <span className="text-[9px] text-amber-600 dark:text-amber-400/80 bg-amber-500/15 px-1.5 py-0.2 rounded">
-              Config
+            <span className="ml-auto text-[10px] uppercase font-semibold tracking-wider text-amber-600 dark:text-amber-400/90 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-md">
+              Setup Needed
             </span>
           )}
         </button>

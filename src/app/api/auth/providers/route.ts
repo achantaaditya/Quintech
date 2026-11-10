@@ -8,7 +8,6 @@ export async function GET() {
     if (!supabaseUrl || !supabaseAnonKey) {
       return NextResponse.json({
         google: false,
-        azure: false,
         github: false,
         email: false,
         error: 'Supabase credentials not configured.',
@@ -25,7 +24,6 @@ export async function GET() {
     if (!res.ok) {
       return NextResponse.json({
         google: false,
-        azure: false,
         github: false,
         email: true,
       });
@@ -36,7 +34,6 @@ export async function GET() {
 
     return NextResponse.json({
       google: Boolean(external.google),
-      azure: Boolean(external.azure),
       github: Boolean(external.github),
       email: Boolean(external.email ?? true),
       supabaseCallbackUrl: `${supabaseUrl}/auth/v1/callback`,
@@ -45,7 +42,6 @@ export async function GET() {
     console.error('Error fetching auth provider settings:', error);
     return NextResponse.json({
       google: false,
-      azure: false,
       github: false,
       email: true,
     });

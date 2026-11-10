@@ -24,14 +24,17 @@ export async function POST(request: Request) {
 
     const { email } = validation.data;
 
-    // Strict rate limit: 3 requests per 15 minutes per IP
-    const rateCheck = checkRateLimit(`forgot-pwd:${ip}`, 3, 15 * 60 * 1000);
-    if (!rateCheck.allowed) {
+    // Strict rate limit: 3 requests per 15 minutes per IP and per email
+    const ipRateCheck = checkRateLimit(`forgot-pwd-ip:${ip}`, 3, 15 * 60 * 1000);
+    const emailRateCheck = checkRateLimit(`forgot-pwd-email:${email}`, 3, 15 * 60 * 1000);
+    
+    if (!ipRateCheck.allowed || !emailRateCheck.allowed) {
+      const waitMinutes = Math.ceil(
+        Math.max(ipRateCheck.resetInSeconds, emailRateCheck.resetInSeconds) / 60
+      );
       return NextResponse.json(
         {
-          error: `Too many password reset requests. Please wait ${Math.ceil(
-            rateCheck.resetInSeconds / 60
-          )} minutes before trying again.`,
+          error: `Too many password reset requests. Please wait ${waitMinutes} minutes before trying again.`,
         },
         { status: 429 }
       );
@@ -62,14 +65,14 @@ export async function POST(request: Request) {
     // Always return generic success message — NEVER leak whether email exists
     return NextResponse.json({
       success: true,
-      message: 'If an account exists with this email, you will receive password reset instructions.',
+      message: "If an account with that email exists, we've sent instructions to reset your password. Please check your inbox and spam folder.",
     });
   } catch (error) {
     console.error('Forgot password error:', error);
     // Generic response even on error to prevent user enumeration
     return NextResponse.json({
       success: true,
-      message: 'If an account exists with this email, you will receive password reset instructions.',
+      message: "If an account with that email exists, we've sent instructions to reset your password. Please check your inbox and spam folder.",
     });
   }
 }

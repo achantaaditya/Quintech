@@ -71,6 +71,14 @@ export async function POST(request: Request) {
 
     const { currentPassword, newPassword } = validation.data;
 
+    // Prevent reusing current password as new password
+    if (currentPassword && currentPassword === newPassword) {
+      return NextResponse.json(
+        { error: 'New password cannot be the same as your current password. Please choose a different password.' },
+        { status: 400 }
+      );
+    }
+
     // Detect if this user is strictly OAuth-only (Google, GitHub, etc.) or has an email/password identity
     const hasEmailProvider =
       user.app_metadata?.provider === 'email' ||

@@ -61,7 +61,7 @@ export async function POST(request: Request) {
 
     if (userError || !user) {
       return NextResponse.json(
-        { error: 'Your password reset session has expired or is invalid. Please request a new link.' },
+        { error: 'This password reset link is invalid or has expired. Please request a new one.' },
         { status: 401 }
       );
     }
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: 'Your password has been successfully reset. You may now log in.',
+      message: 'Your password has been successfully reset. You can now sign in using your new password.',
     });
   } catch (error) {
     console.error('Reset password error:', error);

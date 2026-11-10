@@ -117,7 +117,7 @@ export default function ForgotPasswordPage() {
                   Check Your Inbox
                 </h3>
                 <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
-                  We&apos;ve sent a password reset link to your registered email address. Please check your inbox.
+                  If an account with that email exists, we&apos;ve sent instructions to reset your password. Please check your inbox and spam folder.
                 </p>
               </div>
 

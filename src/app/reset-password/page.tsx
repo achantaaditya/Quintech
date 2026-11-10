@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, Suspense } from 'react';
+import { useState, useMemo, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { GradientBackground } from '@/components/ui/gradient-background';
+import { createClient } from '@/lib/supabase/client';
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -30,11 +31,25 @@ function ResetPasswordForm() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(
-    urlError === 'link_expired' || urlError === 'auth_callback_failed'
-      ? 'Your password reset link is invalid or has expired. Please request a new password reset email.'
-      : urlError || ''
+    urlError
+      ? 'This password reset link is invalid or has expired. Please request a new one.'
+      : ''
   );
   const [isSuccess, setIsSuccess] = useState(false);
+
+  // Check URL hash for error parameters (Supabase sometimes redirects with #error=access_denied&error_code=otp_expired)
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const hash = window.location.hash;
+      if (hash) {
+        const hashParams = new URLSearchParams(hash.replace(/^#/, ''));
+        const hashError = hashParams.get('error') || hashParams.get('error_description');
+        if (hashError) {
+          setError('This password reset link is invalid or has expired. Please request a new one.');
+        }
+      }
+    }
+  }, []);
 
   // Live Password Validation Requirements
   const requirements = useMemo(() => {
@@ -51,7 +66,7 @@ function ResetPasswordForm() {
     ];
   }, [password]);
 
-  const allRequirementsMet = requirements.every((r) => r.met);
+  const allRequirementsMet = requirements.every((req) => req.met);
   const passwordsMatch = confirmPassword.length > 0 && password === confirmPassword;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -70,28 +85,42 @@ function ResetPasswordForm() {
     setError('');
 
     try {
-      const res = await fetch('/api/auth/reset-password', {
+      // 1. First attempt to update via Supabase browser client (handles hash-based recovery tokens)
+      const supabase = createClient();
+      const { error: clientError } = await supabase.auth.updateUser({ password });
+
+      // 2. Also call server endpoint to update server cookies and write audit logs
+      const serverRes = await fetch('/api/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password }),
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(
-          data.error ||
-            'Your password reset session has expired or is invalid. Please request a new link.'
-        );
+      // If either client or server succeeded, consider it successful
+      if (!clientError || serverRes.ok) {
+        setIsSuccess(true);
+        setTimeout(() => {
+          router.push('/login');
+        }, 3000);
         return;
       }
 
-      setIsSuccess(true);
-      setTimeout(() => {
-        router.push('/login');
-      }, 4000);
+      // If both failed, handle error
+      const serverData = await serverRes.json().catch(() => null);
+      const serverErrorMessage = serverData?.error;
+
+      if (
+        clientError?.message?.includes('expired') ||
+        clientError?.message?.includes('invalid') ||
+        serverErrorMessage?.includes('expired') ||
+        serverErrorMessage?.includes('invalid')
+      ) {
+        setError('This password reset link is invalid or has expired. Please request a new one.');
+      } else {
+        setError(clientError?.message || serverErrorMessage || 'This password reset link is invalid or has expired. Please request a new one.');
+      }
     } catch {
-      setError('An unexpected network error occurred. Please try again.');
+      setError('This password reset link is invalid or has expired. Please request a new one.');
     } finally {
       setIsLoading(false);
     }
@@ -126,7 +155,7 @@ function ResetPasswordForm() {
                   Password Reset Successful
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
-                  Your password has been reset successfully. You can now sign in using your new password.
+                  Your password has been successfully reset. You can now sign in using your new password.
                 </p>
               </div>
 
@@ -145,18 +174,16 @@ function ResetPasswordForm() {
               {error && (
                 <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start gap-2.5 text-xs text-red-600 dark:text-red-400">
                   <ShieldAlert className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 flex-1">
                     <span>{error}</span>
-                    {error.includes('expired') && (
-                      <div>
-                        <Link
-                          href="/forgot-password"
-                          className="font-semibold text-blue-600 dark:text-cyan-400 hover:underline inline-block mt-1"
-                        >
-                          Request New Reset Link &rarr;
-                        </Link>
-                      </div>
-                    )}
+                    <div>
+                      <Link
+                        href="/forgot-password"
+                        className="font-semibold text-blue-600 dark:text-cyan-400 hover:underline inline-flex items-center gap-1 mt-1 text-xs"
+                      >
+                        Request New Password Reset Link &rarr;
+                      </Link>
+                    </div>
                   </div>
                 </div>
               )}
