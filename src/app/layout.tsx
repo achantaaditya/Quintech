@@ -30,9 +30,6 @@ export const metadata: Metadata = {
   authors: [{ name: 'QUINTECH TECHNOLOGIES', url: SITE_URL }],
   creator: 'QUINTECH TECHNOLOGIES',
   publisher: 'QUINTECH TECHNOLOGIES',
-  alternates: {
-    canonical: '/',
-  },
   verification: {
     google: '3Nz1rMNw7_mxz99cOzKhtKkR-9WNiVsnU95jXR3EFMo',
   },
