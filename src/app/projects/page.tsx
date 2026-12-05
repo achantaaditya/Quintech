@@ -10,6 +10,10 @@ import { CTASection } from '@/components/sections/cta-section';
 export const metadata: Metadata = {
   title: 'Projects',
   description: 'Explore our portfolio of innovative technology projects including AI, ML, web development, and more.',
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 const projects = [

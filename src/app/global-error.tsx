@@ -29,13 +29,13 @@ export default function GlobalError({
               <RefreshCw className="h-4 w-4" />
               Try Again
             </button>
-            <a
+            <Link
               href="/"
               className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium text-slate-300 border border-slate-700 rounded-xl hover:bg-slate-800 hover:text-white transition-all"
             >
               <Home className="h-4 w-4" />
               Go Home
-            </a>
+            </Link>
           </div>
         </div>
       </body>

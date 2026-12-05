@@ -219,7 +219,15 @@ function DashboardContent() {
   } | null>(null);
 
   // Privacy Rights State
-  const [privacyRequests, setPrivacyRequests] = useState<any[]>([]);
+  const [privacyRequests, setPrivacyRequests] = useState<
+    Array<{
+      id: string;
+      request_number?: string;
+      request_type?: string;
+      status?: string;
+      created_at: string;
+    }>
+  >([]);
   const [isDownloadingData, setIsDownloadingData] = useState(false);
   const [showDeletionConfirm, setShowDeletionConfirm] = useState(false);
   const [deletionEmailInput, setDeletionEmailInput] = useState('');
@@ -1388,7 +1396,7 @@ function DashboardContent() {
                           )}
                         </p>
                         <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
-                          Member since {new Date(profile.createdAt || Date.now()).toLocaleDateString()}
+                          Member since {profile.createdAt ? new Date(profile.createdAt).toLocaleDateString() : 'Active Member'}
                         </p>
                       </div>
                     </div>

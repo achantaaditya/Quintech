@@ -89,7 +89,7 @@ export async function POST(request: Request) {
     }
 
     const cookieStore = await cookies();
-    let response = NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       requiresVerification: true,
       email,

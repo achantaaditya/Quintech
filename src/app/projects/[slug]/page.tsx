@@ -44,6 +44,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: project.title,
     description: project.description,
+    robots: {
+      index: false,
+      follow: false,
+    },
   };
 }
 

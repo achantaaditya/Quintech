@@ -12,16 +12,10 @@ function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const emailParam = searchParams.get('email') || '';
 
-  const [email, setEmail] = useState(emailParam);
+  const email = emailParam;
   const [isResending, setIsResending] = useState(false);
   const [resendStatus, setResendStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [countdown, setCountdown] = useState(0);
-
-  useEffect(() => {
-    if (emailParam) {
-      setEmail(emailParam);
-    }
-  }, [emailParam]);
 
   // Countdown timer for resend throttle
   useEffect(() => {

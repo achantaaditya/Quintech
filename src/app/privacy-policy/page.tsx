@@ -20,7 +20,7 @@ import { GradientBackground } from '@/components/ui/gradient-background';
 import { PrintButton } from '@/components/legal/print-button';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | QUINTECH TECHNOLOGIES',
+  title: 'Privacy Policy',
   description:
     'Comprehensive Privacy Policy for QUINTECH TECHNOLOGIES explaining our data collection, authentication practices, Supabase integration, cookies, user rights, and security measures.',
   keywords: [
@@ -32,6 +32,15 @@ export const metadata: Metadata = {
     'User Rights',
     'Cookies Policy',
   ],
+  alternates: {
+    canonical: '/privacy-policy',
+  },
+  openGraph: {
+    title: 'Privacy Policy | QUINTECH TECHNOLOGIES',
+    description:
+      'Comprehensive Privacy Policy for QUINTECH TECHNOLOGIES explaining our data collection, authentication practices, cookies, user rights, and security measures.',
+    url: '/privacy-policy',
+  },
 };
 
 const SECTIONS = [

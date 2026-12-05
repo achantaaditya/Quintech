@@ -1,21 +1,32 @@
 import type { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://quintech.tech';
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://quintech.vercel.app').replace(
+    /\/+$/,
+    ''
+  );
+  const lastModified = new Date();
 
-  const staticPages = [
-    { url: `${baseUrl}`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 1 },
-    { url: `${baseUrl}/about`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.9 },
-    { url: `${baseUrl}/services`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.9 },
-    { url: `${baseUrl}/solutions`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.8 },
-    { url: `${baseUrl}/products`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.7 },
-    { url: `${baseUrl}/projects`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.8 },
-    { url: `${baseUrl}/team`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.7 },
-    { url: `${baseUrl}/careers`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.8 },
-    { url: `${baseUrl}/contact`, lastModified: new Date(), changeFrequency: 'yearly' as const, priority: 0.9 },
-    { url: `${baseUrl}/privacy-policy`, lastModified: new Date(), changeFrequency: 'yearly' as const, priority: 0.3 },
-    { url: `${baseUrl}/terms`, lastModified: new Date(), changeFrequency: 'yearly' as const, priority: 0.3 },
+  const publicRoutes: Array<{
+    path: string;
+    changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'];
+    priority: number;
+  }> = [
+    { path: '', changeFrequency: 'weekly', priority: 1.0 },
+    { path: '/services', changeFrequency: 'monthly', priority: 0.9 },
+    { path: '/about', changeFrequency: 'monthly', priority: 0.9 },
+    { path: '/team', changeFrequency: 'monthly', priority: 0.8 },
+    { path: '/careers', changeFrequency: 'weekly', priority: 0.8 },
+    { path: '/contact', changeFrequency: 'monthly', priority: 0.9 },
+    { path: '/terms-and-conditions', changeFrequency: 'yearly', priority: 0.3 },
+    { path: '/privacy-policy', changeFrequency: 'yearly', priority: 0.3 },
+    { path: '/cookie-policy', changeFrequency: 'yearly', priority: 0.3 },
   ];
 
-  return staticPages;
+  return publicRoutes.map((route) => ({
+    url: `${baseUrl}${route.path}` || baseUrl,
+    lastModified,
+    changeFrequency: route.changeFrequency,
+    priority: route.priority,
+  }));
 }

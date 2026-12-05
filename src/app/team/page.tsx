@@ -9,8 +9,18 @@ import { leadership, teamMembers, departments } from '@/config/company';
 import { Users, CheckCircle2, Sparkles, Briefcase, GraduationCap } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Our Team & Leadership | QUINTECH TECHNOLOGIES',
-  description: 'Meet the executive leadership team and engineering talent driving innovation at QUINTECH TECHNOLOGIES.',
+  title: 'Our Team & Leadership',
+  description:
+    'Meet the executive leadership team and engineering talent driving innovation at QUINTECH TECHNOLOGIES.',
+  alternates: {
+    canonical: '/team',
+  },
+  openGraph: {
+    title: 'Our Team & Leadership | QUINTECH TECHNOLOGIES',
+    description:
+      'Meet the executive leadership team and engineering talent driving innovation at QUINTECH TECHNOLOGIES.',
+    url: '/team',
+  },
 };
 
 function LinkedinIcon({ className }: { className?: string }) {

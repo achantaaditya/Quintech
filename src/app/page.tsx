@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { HeroSection } from '@/components/sections/hero';
 import { CompanyIntro } from '@/components/sections/company-intro';
 import { ServicesPreviewSection } from '@/components/sections/services-preview';
@@ -9,6 +10,21 @@ import { VisionSection } from '@/components/sections/vision-section';
 import { WhyChooseUsSection } from '@/components/sections/why-choose-us';
 import { CTASection } from '@/components/sections/cta-section';
 import { HomeContactSection } from '@/components/sections/home-contact-section';
+
+export const metadata: Metadata = {
+  title: 'QUINTECH TECHNOLOGIES | Engineering Tomorrow. Building Intelligence.',
+  description:
+    'QUINTECH TECHNOLOGIES is an innovation-driven software, AI, and digital engineering company delivering intelligent platforms, full-stack systems, and scalable products.',
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    title: 'QUINTECH TECHNOLOGIES | Engineering Tomorrow. Building Intelligence.',
+    description:
+      'Innovation-driven technology company building intelligent digital solutions, enterprise software, and AI-powered platforms.',
+    url: '/',
+  },
+};
 
 export default function HomePage() {
   return (

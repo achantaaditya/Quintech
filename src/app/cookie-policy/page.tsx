@@ -17,7 +17,7 @@ import { PrintButton } from '@/components/legal/print-button';
 import { ManageCookiesButton } from '@/components/legal/manage-cookies-button';
 
 export const metadata: Metadata = {
-  title: 'Cookie Policy | QUINTECH TECHNOLOGIES',
+  title: 'Cookie Policy',
   description:
     'Detailed Cookie Policy explaining the categories, purpose, retention, and management of cookies used on QUINTECH TECHNOLOGIES platforms.',
   keywords: [
@@ -27,6 +27,15 @@ export const metadata: Metadata = {
     'Quintech Technologies Cookies',
     'GDPR Cookies',
   ],
+  alternates: {
+    canonical: '/cookie-policy',
+  },
+  openGraph: {
+    title: 'Cookie Policy | QUINTECH TECHNOLOGIES',
+    description:
+      'Detailed Cookie Policy explaining the categories, purpose, retention, and management of cookies used on QUINTECH TECHNOLOGIES platforms.',
+    url: '/cookie-policy',
+  },
 };
 
 export default function CookiePolicyPage() {

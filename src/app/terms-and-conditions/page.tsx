@@ -17,7 +17,7 @@ import { GradientBackground } from '@/components/ui/gradient-background';
 import { PrintButton } from '@/components/legal/print-button';
 
 export const metadata: Metadata = {
-  title: 'Terms & Conditions | QUINTECH TECHNOLOGIES',
+  title: 'Terms & Conditions',
   description:
     'Terms and Conditions governing the use of QUINTECH TECHNOLOGIES website, digital solutions, products, and enterprise platforms.',
   keywords: [
@@ -27,6 +27,15 @@ export const metadata: Metadata = {
     'User Agreement',
     'Enterprise Terms',
   ],
+  alternates: {
+    canonical: '/terms-and-conditions',
+  },
+  openGraph: {
+    title: 'Terms & Conditions | QUINTECH TECHNOLOGIES',
+    description:
+      'Terms and Conditions governing the use of QUINTECH TECHNOLOGIES website, digital solutions, products, and enterprise platforms.',
+    url: '/terms-and-conditions',
+  },
 };
 
 const SECTIONS = [

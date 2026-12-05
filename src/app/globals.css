@@ -5,14 +5,18 @@
 @layer base {
   :root {
     color-scheme: dark;
+    --font-geist-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-geist-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
   }
 
   html {
     scroll-behavior: smooth;
+    font-family: var(--font-geist-sans);
   }
 
   body {
     @apply bg-slate-950 text-white antialiased;
+    font-family: var(--font-geist-sans);
   }
 }
 

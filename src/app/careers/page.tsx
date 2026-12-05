@@ -10,7 +10,17 @@ import { CTASection } from '@/components/sections/cta-section';
 
 export const metadata: Metadata = {
   title: 'Careers',
-  description: 'Build your future with QUINTECH TECHNOLOGIES. Explore career opportunities in AI, software engineering, and more.',
+  description:
+    'Build your future with QUINTECH TECHNOLOGIES. Explore career opportunities in AI, software engineering, and more.',
+  alternates: {
+    canonical: '/careers',
+  },
+  openGraph: {
+    title: 'Careers | QUINTECH TECHNOLOGIES',
+    description:
+      'Build your future with QUINTECH TECHNOLOGIES. Explore career opportunities in AI, software engineering, and more.',
+    url: '/careers',
+  },
 };
 
 const jobCategories = ['All', 'Full-Time', 'Internship', 'Part-Time', 'Remote', 'Hybrid'];

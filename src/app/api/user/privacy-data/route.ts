@@ -61,7 +61,7 @@ export async function GET(request: Request) {
       .limit(50);
 
     // 4. Fetch privacy requests
-    let privacyRequests: any[] = [];
+    let privacyRequests: Record<string, unknown>[] = [];
     try {
       const { data: requests } = await supabase
         .from('privacy_requests')

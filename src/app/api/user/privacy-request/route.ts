@@ -50,7 +50,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }
 
-    let requests: any[] = [];
+    let requests: Record<string, unknown>[] = [];
     try {
       const { data } = await supabase
         .from('privacy_requests')

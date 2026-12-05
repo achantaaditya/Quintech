@@ -156,7 +156,34 @@ export default function AdminProjectRequestsPage() {
   };
 
   useEffect(() => {
-    fetchRequests();
+    let active = true;
+    async function initRequests() {
+      try {
+        const res = await fetch('/api/project-requests');
+        if (!active) return;
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) {
+            router.push('/admin/login');
+            return;
+          }
+          throw new Error('Failed to fetch requests');
+        }
+        const data = await res.json();
+        if (active) {
+          setRequests(data.requests || []);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+    initRequests();
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   const selectRequest = async (req: AdminProjectRequest) => {

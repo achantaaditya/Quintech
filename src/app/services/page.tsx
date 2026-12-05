@@ -10,7 +10,17 @@ import { servicesData } from '@/config/services-data';
 
 export const metadata: Metadata = {
   title: 'Services',
-  description: 'Explore our comprehensive technology services including AI & Machine Learning, Full-Stack Development, Web Development, Mobile Apps, Computer Vision, and Cloud & DevOps.',
+  description:
+    'Explore our comprehensive technology services including AI & Machine Learning, Full-Stack Development, Web Development, Mobile Apps, Computer Vision, and Cloud & DevOps.',
+  alternates: {
+    canonical: '/services',
+  },
+  openGraph: {
+    title: 'Services | QUINTECH TECHNOLOGIES',
+    description:
+      'Explore our comprehensive technology services including AI & Machine Learning, Full-Stack Development, Web Development, Mobile Apps, Computer Vision, and Cloud & DevOps.',
+    url: '/services',
+  },
 };
 
 const iconMap: Record<string, React.ElementType> = {

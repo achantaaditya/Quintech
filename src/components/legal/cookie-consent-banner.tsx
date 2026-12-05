@@ -42,26 +42,33 @@ export function CookieConsentBanner() {
   });
 
   useEffect(() => {
-    setMounted(true);
+    let showTimer: ReturnType<typeof setTimeout> | undefined;
+    const initTimer = setTimeout(() => {
+      setMounted(true);
 
-    try {
-      const stored = localStorage.getItem(COOKIE_STORAGE_KEY);
-      if (!stored) {
-        // Show banner after brief delay
-        const timer = setTimeout(() => setIsVisible(true), 1200);
-        return () => clearTimeout(timer);
-      } else {
-        const parsed = JSON.parse(stored);
-        setPreferences({
-          necessary: true,
-          analytics: Boolean(parsed.analytics),
-          functional: Boolean(parsed.functional),
-          marketing: Boolean(parsed.marketing),
-        });
+      try {
+        const stored = localStorage.getItem(COOKIE_STORAGE_KEY);
+        if (!stored) {
+          // Show banner after brief delay
+          showTimer = setTimeout(() => setIsVisible(true), 1200);
+        } else {
+          const parsed = JSON.parse(stored);
+          setPreferences({
+            necessary: true,
+            analytics: Boolean(parsed.analytics),
+            functional: Boolean(parsed.functional),
+            marketing: Boolean(parsed.marketing),
+          });
+        }
+      } catch {
+        setIsVisible(true);
       }
-    } catch {
-      setIsVisible(true);
-    }
+    }, 0);
+
+    return () => {
+      clearTimeout(initTimer);
+      if (showTimer) clearTimeout(showTimer);
+    };
   }, []);
 
   // Listen for open-cookie-preferences event from footer or dashboard

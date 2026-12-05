@@ -39,16 +39,16 @@ function ResetPasswordForm() {
 
   // Check URL hash for error parameters (Supabase sometimes redirects with #error=access_denied&error_code=otp_expired)
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const hash = window.location.hash;
-      if (hash) {
-        const hashParams = new URLSearchParams(hash.replace(/^#/, ''));
+    const timer = setTimeout(() => {
+      if (typeof window !== 'undefined' && window.location.hash) {
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
         const hashError = hashParams.get('error') || hashParams.get('error_description');
         if (hashError) {
           setError('This password reset link is invalid or has expired. Please request a new one.');
         }
       }
-    }
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   // Live Password Validation Requirements

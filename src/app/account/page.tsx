@@ -181,7 +181,7 @@ export default function AccountPage() {
                 </span>
                 <span className="flex items-center gap-1">
                   <Calendar className="h-3 w-3 text-slate-400" />
-                  Joined: {new Date(profile.createdAt || Date.now()).toLocaleDateString()}
+                  Joined: {profile.createdAt ? new Date(profile.createdAt).toLocaleDateString() : 'Active Member'}
                 </span>
               </div>
             </div>

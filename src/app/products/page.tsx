@@ -7,6 +7,10 @@ import { CTASection } from '@/components/sections/cta-section';
 export const metadata: Metadata = {
   title: 'Products',
   description: 'Discover innovative technology products built by QUINTECH TECHNOLOGIES.',
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function ProductsPage() {

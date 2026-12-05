@@ -11,6 +11,10 @@ import { solutionsData } from '@/config/solutions-data';
 export const metadata: Metadata = {
   title: 'Solutions',
   description: 'Industry-specific technology solutions for Business Automation, Smart Education, AI Platforms, Digital Governance, Healthcare, and Financial Technology.',
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 const iconMap: Record<string, React.ElementType> = {
