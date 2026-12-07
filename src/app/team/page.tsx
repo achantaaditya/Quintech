@@ -188,7 +188,7 @@ export default function TeamPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <SectionHeading
-              eyebrow={`Technology & Product Development • ${teamMembers.length} Core Associates`}
+              eyebrow={`Technology & Product Development • ${teamMembers.length} Core ${teamMembers.length === 1 ? 'Associate' : 'Associates'}`}
               title="Our Engineering & Development Team"
               description="The engineers and technologists building scalable, intelligent, and user-centric digital solutions across full-stack ecosystems."
             />
