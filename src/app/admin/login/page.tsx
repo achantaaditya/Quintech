@@ -25,12 +25,15 @@ function AdminLoginForm() {
     setIsLoading(true);
     setError('');
 
+    const targetPath = next.startsWith('/admin') && !next.startsWith('//') ? next : '/admin';
+
     try {
       // 1. Authenticate through the rate-limited server-side auth route
       const res = await fetch('/api/auth/login', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, next: '/admin' }),
+        body: JSON.stringify({ email, password, next: targetPath }),
       });
 
       const data = await res.json();
@@ -40,34 +43,54 @@ function AdminLoginForm() {
         return;
       }
 
-      // 2. Verify admin authorization with the database
+      // 2. Wait for the browser Supabase client to hydrate the established session cookies
       const { createClient } = await import('@/lib/supabase/client');
       const supabase = createClient();
-      
+
+      await supabase.auth.getSession();
       const {
         data: { user },
+        error: userError,
       } = await supabase.auth.getUser();
 
-      if (!user) {
+      // 3. Cross-verify active session and admin authorization server-side & via database
+      const meRes = await fetch('/api/auth/me', {
+        cache: 'no-store',
+        credentials: 'same-origin',
+      });
+      const meData = await meRes.json().catch(() => null);
+
+      const authenticatedUser = user || (meData?.authenticated ? meData.user : null);
+
+      if ((userError && !meData?.authenticated) || !authenticatedUser) {
         setError('Authentication session could not be established.');
         return;
       }
 
-      const { data: adminRecord, error: adminCheckError } = await supabase
-        .from('admin_users')
-        .select('admin_role, is_active')
-        .eq('user_id', user.id)
-        .eq('is_active', true)
-        .maybeSingle();
+      let isVerifiedAdmin = Boolean(meData?.authenticated && meData?.user?.isAdmin);
 
-      if (adminCheckError || !adminRecord) {
-        // User is authenticated but NOT an administrator
-        await fetch('/api/auth/signout', { method: 'POST' });
+      if (user) {
+        const { data: adminRecord, error: adminCheckError } = await supabase
+          .from('admin_users')
+          .select('admin_role, is_active')
+          .eq('user_id', user.id)
+          .eq('is_active', true)
+          .maybeSingle();
+
+        if (!adminCheckError && adminRecord?.is_active) {
+          isVerifiedAdmin = true;
+        }
+      }
+
+      if (!isVerifiedAdmin) {
+        // User is authenticated but NOT an active administrator
+        await supabase.auth.signOut().catch(() => undefined);
+        await fetch('/api/auth/signout', { method: 'POST', credentials: 'same-origin' });
         router.push('/unauthorized');
         return;
       }
 
-      router.push(next.startsWith('/admin') ? next : '/admin');
+      router.push(targetPath);
       router.refresh();
     } catch {
       setError('An error occurred during administrative authentication.');

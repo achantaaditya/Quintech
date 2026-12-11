@@ -102,13 +102,14 @@ export async function POST(request: Request) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
-            response.cookies.set(name, value, {
+            const cookieOptions = {
               ...options,
-              httpOnly: true,
+              httpOnly: false,
               secure: process.env.NODE_ENV === 'production',
-              sameSite: 'lax',
-            });
+              sameSite: (options?.sameSite as 'lax' | 'strict' | 'none' | undefined) ?? 'lax',
+            };
+            cookieStore.set(name, value, cookieOptions);
+            response.cookies.set(name, value, cookieOptions);
           });
         },
       },

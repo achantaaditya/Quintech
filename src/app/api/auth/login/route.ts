@@ -73,13 +73,14 @@ export async function POST(request: Request) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
-            response.cookies.set(name, value, {
+            const cookieOptions = {
               ...options,
-              httpOnly: true,
+              httpOnly: false,
               secure: process.env.NODE_ENV === 'production',
-              sameSite: 'lax',
-            });
+              sameSite: (options?.sameSite as 'lax' | 'strict' | 'none' | undefined) ?? 'lax',
+            };
+            cookieStore.set(name, value, cookieOptions);
+            response.cookies.set(name, value, cookieOptions);
           });
         },
       },
@@ -117,10 +118,14 @@ export async function POST(request: Request) {
 
       if (profile && profile.account_status === 'suspended') {
         await supabase.auth.signOut();
-        return NextResponse.json(
+        const suspendedResponse = NextResponse.json(
           { error: 'Your account has been suspended. Please contact the administrator.' },
           { status: 403 }
         );
+        response.cookies.getAll().forEach((c) => {
+          suspendedResponse.cookies.set(c.name, c.value, c);
+        });
+        return suspendedResponse;
       }
     } catch {
       // Proceed if profile check fails

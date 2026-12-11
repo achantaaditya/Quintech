@@ -96,9 +96,9 @@ export async function updateSession(request: NextRequest) {
         cookiesToSet.forEach(({ name, value, options }) =>
           supabaseResponse.cookies.set(name, value, {
             ...options,
-            httpOnly: true,
+            httpOnly: false,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
+            sameSite: (options?.sameSite as 'lax' | 'strict' | 'none' | undefined) ?? 'lax',
           })
         );
       },

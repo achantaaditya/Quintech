@@ -45,6 +45,18 @@ export default function AdminDashboardPage() {
 
           if (adminRecord) {
             setAdminRole(adminRecord.admin_role);
+            return;
+          }
+        }
+
+        const meRes = await fetch('/api/auth/me', { cache: 'no-store' });
+        if (meRes.ok) {
+          const meData = await meRes.json();
+          if (meData?.authenticated && meData?.user) {
+            setUserEmail(meData.user.email || 'Administrator');
+            if (meData.user.roleDisplay) {
+              setAdminRole(meData.user.roleDisplay.toLowerCase().replace(/\s+/g, '_'));
+            }
           }
         }
       } catch {
