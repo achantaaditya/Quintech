@@ -25,7 +25,7 @@ const adminModules = [
 
 export default function AdminDashboardPage() {
   const [userEmail, setUserEmail] = useState<string>('Administrator');
-  const [adminRole, setAdminRole] = useState<string>('super_admin');
+  const [adminRole, setAdminRole] = useState<string>('Administrator');
 
   useEffect(() => {
     async function loadAdminInfo() {
@@ -44,7 +44,10 @@ export default function AdminDashboardPage() {
             .maybeSingle();
 
           if (adminRecord) {
-            setAdminRole(adminRecord.admin_role);
+            const isFounder =
+              adminRecord.admin_role === 'super_admin' &&
+              user.email?.toLowerCase() === 'abachanta@gmail.com';
+            setAdminRole(isFounder ? 'Founder / Super Admin' : adminRecord.admin_role);
             return;
           }
         }
@@ -55,7 +58,7 @@ export default function AdminDashboardPage() {
           if (meData?.authenticated && meData?.user) {
             setUserEmail(meData.user.email || 'Administrator');
             if (meData.user.roleDisplay) {
-              setAdminRole(meData.user.roleDisplay.toLowerCase().replace(/\s+/g, '_'));
+              setAdminRole(meData.user.roleDisplay);
             }
           }
         }
@@ -80,7 +83,7 @@ export default function AdminDashboardPage() {
               <h1 className="text-base font-bold text-white flex items-center gap-2">
                 QUINTECH Admin Management
                 <span className="px-2 py-0.5 text-[10px] uppercase font-bold tracking-wider rounded-md bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
-                  {adminRole.replace('_', ' ')}
+                  {adminRole.replace(/_/g, ' ')}
                 </span>
               </h1>
               <p className="text-xs text-slate-500">{userEmail}</p>

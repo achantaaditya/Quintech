@@ -71,7 +71,14 @@ export async function GET(request: Request) {
 
     if (isAdmin) {
       role = 'administrator';
-      roleDisplay = adminRole === 'super_admin' ? 'Super Admin' : 'Administrator';
+      const isFounderSuperAdmin =
+        adminRole === 'super_admin' &&
+        user.email?.toLowerCase() === 'abachanta@gmail.com';
+      roleDisplay = isFounderSuperAdmin
+        ? 'Founder / Super Admin'
+        : adminRole === 'super_admin'
+        ? 'Super Admin'
+        : 'Administrator';
     } else if (profile?.role === 'employee') {
       role = 'employee';
       roleDisplay = 'Employee';

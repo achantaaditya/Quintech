@@ -79,9 +79,28 @@ export async function GET(request: NextRequest) {
       const provider = user.app_metadata?.provider || 'oauth';
 
       try {
-        // Sync profile to database (STRICT: role is always 'user' for public OAuth logins)
-        await supabase.from('profiles').upsert(
-          {
+        // Sync profile cleanly without overwriting existing elevated roles or account status
+        const { data: existingProfile } = await supabase
+          .from('profiles')
+          .select('id, full_name, role, account_status')
+          .eq('id', user.id)
+          .maybeSingle();
+
+        if (existingProfile) {
+          await supabase
+            .from('profiles')
+            .update({
+              email: user.email,
+              avatar_url: avatarUrl || undefined,
+              auth_provider: provider,
+              email_verified: true,
+              updated_at: new Date().toISOString(),
+              ...(existingProfile.full_name?.trim() ? {} : { full_name: fullName }),
+            })
+            .eq('id', user.id);
+        } else {
+          // New users strictly default to standard 'user' role
+          await supabase.from('profiles').insert({
             id: user.id,
             email: user.email,
             full_name: fullName,
@@ -90,9 +109,8 @@ export async function GET(request: NextRequest) {
             role: 'user',
             account_status: 'active',
             email_verified: true,
-          },
-          { onConflict: 'id' }
-        );
+          });
+        }
 
         // Record login activity
         await logLoginActivity({
